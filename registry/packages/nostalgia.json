@@ -1,7 +1,7 @@
 {
   "id": "nostalgia",
   "name": "Nostalgia UI Ecosystem",
-  "description": "Sistema de diseño de 30 presets con Fractal, Bokeh, Pigmento y Serifa. Permite elegir entre stack React (react-nostalgia + motion exclusivo de React) o HTML/CSS/JS vanilla (nostalgia-css).",
+  "description": "Repositorio único Lott-Campuzano/nostalgia-ui (30 presets, Fractal, Bokeh, Pigmento y Serifa) con selector de stack: React (`packages/react-nostalgia` + `motion` exclusivo de React) o HTML/CSS/JS vanilla (`packages/nostalgia-css`).",
   "repository": "https://github.com/Lott-Campuzano/nostalgia-ui.git",
   "defaultBranch": "main",
   "kind": "design-system",
@@ -26,11 +26,10 @@
   ],
   "stacks": {
     "react": {
-      "label": "Framework con React (react-nostalgia + motion exclusivo de React)",
-      "note": "Instala el núcleo nostalgia-ui, react-nostalgia y framer-motion. Recuerda que `motion` es exclusivo de React.",
+      "label": "Framework con React (packages/react-nostalgia + motion exclusivo de React)",
+      "note": "Clona Lott-Campuzano/nostalgia-ui y activa packages/react-nostalgia + framer-motion. Recuerda que `motion` es exclusivo de React.",
       "repositories": [
-        "https://github.com/Lott-Campuzano/nostalgia-ui.git",
-        "https://github.com/Lott-Campuzano/react-nostalgia.git"
+        "https://github.com/Lott-Campuzano/nostalgia-ui.git"
       ],
       "packages": [
         "@lott-campuzano/nostalgia-ui",
@@ -39,30 +38,28 @@
       ],
       "installSteps": [
         {
-          "label": "Clonar núcleo nostalgia-ui",
+          "label": "Clonar repositorio unificado nostalgia-ui",
           "command": "git",
           "args": ["clone", "--branch", "main", "https://github.com/Lott-Campuzano/nostalgia-ui.git", "{targetDir}/nostalgia-ui"],
           "onlyIfMissing": "{targetDir}/nostalgia-ui"
         },
         {
-          "label": "Clonar capa React (react-nostalgia)",
-          "command": "git",
-          "args": ["clone", "--branch", "main", "https://github.com/Lott-Campuzano/react-nostalgia.git", "{targetDir}/react-nostalgia"],
-          "onlyIfMissing": "{targetDir}/react-nostalgia"
-        },
-        {
           "label": "Ejecutar validación WCAG/APCA del núcleo",
           "command": "node",
           "args": ["{targetDir}/nostalgia-ui/tests/presets-wcag-apca.test.ts"]
+        },
+        {
+          "label": "Validar capa React (packages/react-nostalgia)",
+          "command": "node",
+          "args": ["{targetDir}/nostalgia-ui/packages/react-nostalgia/tests/react-nostalgia.test.ts"]
         }
       ]
     },
     "vanilla": {
-      "label": "Base HTML/CSS/JS sin React (nostalgia-css)",
-      "note": "Instala el núcleo nostalgia-ui y nostalgia-css en HTML/CSS por capas + JS vanilla (cero React, cero Framer Motion).",
+      "label": "Base HTML/CSS/JS sin React (packages/nostalgia-css)",
+      "note": "Clona Lott-Campuzano/nostalgia-ui y activa packages/nostalgia-css en HTML/CSS por capas + JS vanilla (cero React, cero Framer Motion).",
       "repositories": [
-        "https://github.com/Lott-Campuzano/nostalgia-ui.git",
-        "https://github.com/Lott-Campuzano/nostalgia-css.git"
+        "https://github.com/Lott-Campuzano/nostalgia-ui.git"
       ],
       "packages": [
         "@lott-campuzano/nostalgia-ui",
@@ -70,33 +67,27 @@
       ],
       "installSteps": [
         {
-          "label": "Clonar núcleo nostalgia-ui",
+          "label": "Clonar repositorio unificado nostalgia-ui",
           "command": "git",
           "args": ["clone", "--branch", "main", "https://github.com/Lott-Campuzano/nostalgia-ui.git", "{targetDir}/nostalgia-ui"],
           "onlyIfMissing": "{targetDir}/nostalgia-ui"
         },
         {
-          "label": "Clonar réplica sin React (nostalgia-css)",
-          "command": "git",
-          "args": ["clone", "--branch", "main", "https://github.com/Lott-Campuzano/nostalgia-css.git", "{targetDir}/nostalgia-css"],
-          "onlyIfMissing": "{targetDir}/nostalgia-css"
-        },
-        {
-          "label": "Validar nostalgia-css vanilla",
+          "label": "Validar réplica sin React (packages/nostalgia-css)",
           "command": "node",
-          "args": ["{targetDir}/nostalgia-css/tests/nostalgia-css.test.mjs"]
+          "args": ["{targetDir}/nostalgia-ui/packages/nostalgia-css/tests/nostalgia-css.test.mjs"]
         }
       ]
     }
   },
   "installSteps": [
     {
-      "label": "Clonar núcleo nostalgia-ui",
+      "label": "Clonar repositorio unificado nostalgia-ui",
       "command": "git",
       "args": ["clone", "--branch", "main", "https://github.com/Lott-Campuzano/nostalgia-ui.git", "{targetDir}/nostalgia-ui"],
       "onlyIfMissing": "{targetDir}/nostalgia-ui"
     }
   ],
-  "postInstallHint": "Importa `@lott-campuzano/nostalgia-ui/styles.css` junto a `react-nostalgia` (React) o `nostalgia-css/layers.css` (vanilla).",
-  "auditedNotes": "Auditado sobre Lott-Campuzano/nostalgia-ui (30 presets, Fractal, Bokeh, Pigmento, Serifa)."
+  "postInstallHint": "Usa `@lott-campuzano/nostalgia-ui/styles.css` junto a `packages/react-nostalgia` (React + motion) o `packages/nostalgia-css` (HTML/CSS/JS vanilla).",
+  "auditedNotes": "Auditado sobre el repositorio unificado Lott-Campuzano/nostalgia-ui (núcleo + packages/react-nostalgia + packages/nostalgia-css)."
 }

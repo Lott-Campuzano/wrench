@@ -26,16 +26,16 @@ node bin/wrench.ts install oc-1-studio [--dry-run]
 
 ## Selector React vs. Vanilla (para `nostalgia`)
 
-Cuando instalas `nostalgia`, Wrench pregunta (o acepta `--stack react | vanilla`):
+Cuando instalas `nostalgia` (todo alojado en el repositorio único **`Lott-Campuzano/nostalgia-ui`**), Wrench pregunta (o acepta `--stack react | vanilla`):
 
-- **`react`**: instala `@lott-campuzano/nostalgia-ui` + `@lott-campuzano/react-nostalgia` + `framer-motion` *(recordando explícitamente que `motion` es exclusivo de React)*.
-- **`vanilla`**: instala `@lott-campuzano/nostalgia-ui` + `@lott-campuzano/nostalgia-css` *(HTML/CSS por capas + JavaScript vanilla, sin React ni `motion`)*.
+- **`react`**: activa el núcleo + `packages/react-nostalgia` + `framer-motion` *(recordando explícitamente que `motion` es exclusivo de React)*.
+- **`vanilla`**: activa el núcleo + `packages/nostalgia-css` *(HTML/CSS por capas + JavaScript vanilla, sin React ni `motion`)*.
 
 ## Paquetes registrados y auditados (`registry/packages/`)
 
 | Target | Repositorio real auditado | Rama | Requisitos clave verificados en preflight |
 |---|---|---|---|
-| `nostalgia` | `Lott-Campuzano/nostalgia-ui` (+ `react-nostalgia` / `nostalgia-css`) | `main` | Node `>= 20`, gestor JS (`pnpm`/`npm`/`bun`) |
+| `nostalgia` | `Lott-Campuzano/nostalgia-ui` *(núcleo + `packages/react-nostalgia` + `packages/nostalgia-css`)* | `main` | Node `>= 20`, gestor JS (`pnpm`/`npm`/`bun`) |
 | `behemoth` | `Lott-Campuzano/behemoth` | `main` | Node `>= 22`, Playwright/Chromium, `ffmpeg` opcional |
 | `mini-cloud` | `Lott-Campuzano/mini-cloud` | `main` | PHP `>= 8.1` + extensión `pdo_sqlite` (`pdo_mysql` opcional) |
 | `openmax` | `Lott-Campuzano/OpenMAX` | `master` | Python 3 + `opencv-python` + `numpy` + Ableton Live 10–12 (Max for Live) |

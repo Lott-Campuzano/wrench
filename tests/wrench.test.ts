@@ -62,7 +62,8 @@ await test("2. Selector de stack distingue React (react-nostalgia + motion) vs. 
     targetDir: "/tmp/wrench-test-nonexistent",
   });
   assert.equal(reactPlan.stack, "react");
-  assert.ok(reactPlan.plannedSteps.some((s) => s.args.join(" ").includes("react-nostalgia")));
+  assert.ok(reactPlan.plannedSteps.some((s) => s.args.join(" ").includes("Lott-Campuzano/nostalgia-ui.git")));
+  assert.ok(reactPlan.plannedSteps.some((s) => s.args.join(" ").includes("packages/react-nostalgia")));
 
   const vanillaPlan = await runInstallCommand({
     target: "nostalgia",
@@ -72,7 +73,8 @@ await test("2. Selector de stack distingue React (react-nostalgia + motion) vs. 
     targetDir: "/tmp/wrench-test-nonexistent",
   });
   assert.equal(vanillaPlan.stack, "vanilla");
-  assert.ok(vanillaPlan.plannedSteps.some((s) => s.args.join(" ").includes("nostalgia-css")));
+  assert.ok(vanillaPlan.plannedSteps.some((s) => s.args.join(" ").includes("Lott-Campuzano/nostalgia-ui.git")));
+  assert.ok(vanillaPlan.plannedSteps.some((s) => s.args.join(" ").includes("packages/nostalgia-css")));
 });
 
 await test("3. Doctor reporta schema y recetas válidas y versionado está desacoplado", () => {
