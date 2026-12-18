@@ -18,15 +18,17 @@ export interface StackChoiceInfo {
 export const STACK_CHOICES: Readonly<Record<NostalgiaStackId, StackChoiceInfo>> = {
   react: {
     id: "react",
-    label: "React / Next.js / Vite (`react-nostalgia` + motor Audaz integrado)",
+    label: "React / Next.js / Vite (`react-nostalgia` + Audaz + Nostalgia Tailwind Engine)",
     packages: ["@lott-campuzano/nostalgia-ui", "@lott-campuzano/react-nostalgia"],
-    motionNotice: "Incluye el motor Audaz integrado (reemplaza a Framer Motion sin dependencias externas).",
+    motionNotice:
+      "Incluye Audaz (reemplaza Framer Motion) y Nostalgia Tailwind Engine (reemplaza tailwindcss) integrados sin dependencias externas.",
   },
   vanilla: {
     id: "vanilla",
-    label: "HTML / CSS por capas / JS vanilla sin React (`nostalgia-css` + Audaz)",
+    label: "HTML / CSS por capas / JS vanilla sin React (`nostalgia-css` + Audaz + Tailwind JIT)",
     packages: ["@lott-campuzano/nostalgia-ui", "@lott-campuzano/nostalgia-css"],
-    motionNotice: "Sin React ni dependencias externas; usa CSS por capas, runtime vanilla y motor Audaz.",
+    motionNotice:
+      "Sin React ni dependencias externas; incluye CSS por capas, runtime vanilla, Audaz y Nostalgia Tailwind Engine JIT.",
   },
 };
 

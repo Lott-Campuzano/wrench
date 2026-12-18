@@ -28,8 +28,8 @@ node bin/wrench.ts install oc-1-studio [--dry-run]
 
 Cuando instalas `nostalgia` (todo alojado en el repositorio único **`Lott-Campuzano/nostalgia-ui`**), Wrench pregunta (o acepta `--stack react | vanilla`):
 
-- **`react`**: activa el núcleo + `packages/react-nostalgia` + motor de animaciones **Audaz** integrado *(reemplaza a Framer Motion — basado en Framer Motion / Motion, licencia MIT — sin dependencias extra)*.
-- **`vanilla`**: activa el núcleo + `packages/nostalgia-css` + motor **Audaz** en CSS `linear()` + JS vanilla *(sin React ni dependencias externas)*.
+- **`react`**: activa el núcleo + `packages/react-nostalgia` + motor de animaciones **Audaz** *(basado en Framer Motion / Motion, MIT)* + **Nostalgia Tailwind Engine** *(basado en Tailwind CSS, Tailwind Labs Inc., MIT — sin instalar `tailwindcss` ni `framer-motion` externos)*.
+- **`vanilla`**: activa el núcleo + `packages/nostalgia-css` + motor **Audaz** en CSS `linear()` + **runtime JIT de Nostalgia Tailwind Engine** en JS vanilla *(sin React ni dependencias externas)*.
 
 ## Paquetes registrados y auditados (`registry/packages/`)
 

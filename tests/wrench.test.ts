@@ -64,6 +64,7 @@ await test("2. Selector de stack distingue React (react-nostalgia + Audaz) vs. v
   assert.equal(reactPlan.stack, "react");
   assert.ok(reactPlan.plannedSteps.some((s) => s.args.join(" ").includes("Lott-Campuzano/nostalgia-ui.git")));
   assert.ok(reactPlan.plannedSteps.some((s) => s.args.join(" ").includes("audaz-engine.test.ts")));
+  assert.ok(reactPlan.plannedSteps.some((s) => s.args.join(" ").includes("tailwind-engine.test.ts")));
   assert.ok(reactPlan.plannedSteps.some((s) => s.args.join(" ").includes("packages/react-nostalgia")));
 
   const vanillaPlan = await runInstallCommand({
@@ -75,6 +76,7 @@ await test("2. Selector de stack distingue React (react-nostalgia + Audaz) vs. v
   });
   assert.equal(vanillaPlan.stack, "vanilla");
   assert.ok(vanillaPlan.plannedSteps.some((s) => s.args.join(" ").includes("Lott-Campuzano/nostalgia-ui.git")));
+  assert.ok(vanillaPlan.plannedSteps.some((s) => s.args.join(" ").includes("tailwind-engine.test.ts")));
   assert.ok(vanillaPlan.plannedSteps.some((s) => s.args.join(" ").includes("packages/nostalgia-css")));
 });
 

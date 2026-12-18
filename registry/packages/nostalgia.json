@@ -1,7 +1,7 @@
 {
   "id": "nostalgia",
   "name": "Nostalgia UI Ecosystem",
-  "description": "Repositorio único Lott-Campuzano/nostalgia-ui (30 presets, Fractal, Bokeh, Pigmento, Serifa y motor de animaciones Audaz basado en Framer Motion MIT) con selector de stack: React (`packages/react-nostalgia`) o HTML/CSS/JS vanilla (`packages/nostalgia-css`).",
+  "description": "Repositorio único Lott-Campuzano/nostalgia-ui (30 presets, Fractal, Bokeh, Pigmento, Serifa, motor de animaciones Audaz basado en Framer Motion MIT y Nostalgia Tailwind Engine basado en Tailwind CSS MIT — sin dependencias externas) con selector de stack: React (`packages/react-nostalgia`) o HTML/CSS/JS vanilla (`packages/nostalgia-css`).",
   "repository": "https://github.com/Lott-Campuzano/nostalgia-ui.git",
   "defaultBranch": "main",
   "kind": "design-system",
@@ -26,8 +26,8 @@
   ],
   "stacks": {
     "react": {
-      "label": "Framework con React (packages/react-nostalgia + motor Audaz integrado)",
-      "note": "Clona Lott-Campuzano/nostalgia-ui y activa packages/react-nostalgia con el motor Audaz integrado (reemplaza a Framer Motion sin dependencias extra).",
+      "label": "Framework con React (packages/react-nostalgia + Audaz + Nostalgia Tailwind Engine)",
+      "note": "Clona Lott-Campuzano/nostalgia-ui y activa packages/react-nostalgia con Audaz (reemplaza Framer Motion) y Nostalgia Tailwind Engine (reemplaza tailwindcss) integrados sin dependencias extra.",
       "repositories": [
         "https://github.com/Lott-Campuzano/nostalgia-ui.git"
       ],
@@ -43,14 +43,19 @@
           "onlyIfMissing": "{targetDir}/nostalgia-ui"
         },
         {
-          "label": "Ejecutar validación WCAG/APCA del núcleo y motor Audaz",
+          "label": "Ejecutar validación WCAG/APCA del núcleo",
           "command": "node",
           "args": ["{targetDir}/nostalgia-ui/tests/presets-wcag-apca.test.ts"]
         },
         {
-          "label": "Validar motor Audaz",
+          "label": "Validar motor Audaz (reemplazo Framer Motion)",
           "command": "node",
           "args": ["{targetDir}/nostalgia-ui/tests/audaz-engine.test.ts"]
+        },
+        {
+          "label": "Validar Nostalgia Tailwind Engine (reemplazo tailwindcss)",
+          "command": "node",
+          "args": ["{targetDir}/nostalgia-ui/tests/tailwind-engine.test.ts"]
         },
         {
           "label": "Validar capa React (packages/react-nostalgia)",
@@ -60,8 +65,8 @@
       ]
     },
     "vanilla": {
-      "label": "Base HTML/CSS/JS sin React (packages/nostalgia-css + motor Audaz vanilla)",
-      "note": "Clona Lott-Campuzano/nostalgia-ui y activa packages/nostalgia-css en HTML/CSS por capas + JS vanilla + Audaz (cero React, cero dependencias).",
+      "label": "Base HTML/CSS/JS sin React (packages/nostalgia-css + Audaz + Tailwind JIT)",
+      "note": "Clona Lott-Campuzano/nostalgia-ui y activa packages/nostalgia-css en HTML/CSS por capas + JS vanilla + Audaz + runtime JIT de Nostalgia Tailwind Engine (cero React, cero tailwindcss externo).",
       "repositories": [
         "https://github.com/Lott-Campuzano/nostalgia-ui.git"
       ],
@@ -77,7 +82,12 @@
           "onlyIfMissing": "{targetDir}/nostalgia-ui"
         },
         {
-          "label": "Validar réplica sin React y motor Audaz (packages/nostalgia-css)",
+          "label": "Validar Nostalgia Tailwind Engine integrado",
+          "command": "node",
+          "args": ["{targetDir}/nostalgia-ui/tests/tailwind-engine.test.ts"]
+        },
+        {
+          "label": "Validar réplica sin React, Audaz y Tailwind JIT (packages/nostalgia-css)",
           "command": "node",
           "args": ["{targetDir}/nostalgia-ui/packages/nostalgia-css/tests/nostalgia-css.test.mjs"]
         }
@@ -92,6 +102,6 @@
       "onlyIfMissing": "{targetDir}/nostalgia-ui"
     }
   ],
-  "postInstallHint": "Usa `@lott-campuzano/nostalgia-ui/styles.css` junto a `packages/react-nostalgia` (React + Audaz) o `packages/nostalgia-css` (HTML/CSS/JS vanilla + Audaz).",
-  "auditedNotes": "Auditado sobre el repositorio unificado Lott-Campuzano/nostalgia-ui (núcleo + engines/audaz + packages/react-nostalgia + packages/nostalgia-css)."
+  "postInstallHint": "Usa `@lott-campuzano/nostalgia-ui/styles.css` + `@lott-campuzano/nostalgia-ui/tailwind/postcss` junto a `packages/react-nostalgia` (React + Audaz) o `packages/nostalgia-css` (HTML/CSS/JS vanilla + Audaz + Tailwind JIT).",
+  "auditedNotes": "Auditado sobre el repositorio unificado Lott-Campuzano/nostalgia-ui (núcleo + engines/tailwind + engines/audaz + packages/react-nostalgia + packages/nostalgia-css). Cero dependencias externas de tailwindcss ni framer-motion."
 }
