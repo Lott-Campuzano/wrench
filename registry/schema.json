@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Lott-Campuzano/wrench/registry/schema.json",
+  "title": "Wrench Package Recipe",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "description",
+    "repository",
+    "defaultBranch",
+    "kind",
+    "requires",
+    "installSteps",
+    "postInstallHint"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 2
+    },
+    "description": {
+      "type": "string",
+      "minLength": 10
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(\\.git)?$"
+    },
+    "defaultBranch": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["design-system", "qa-suite", "web-app", "audio-devices", "cli-tui"]
+    },
+    "supportsStackSelection": {
+      "type": "boolean"
+    },
+    "requires": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tool", "optional"],
+        "properties": {
+          "tool": {
+            "type": "string",
+            "enum": [
+              "git",
+              "node",
+              "pnpm",
+              "npm",
+              "bun",
+              "python3",
+              "pip",
+              "php",
+              "php-pdo_sqlite",
+              "docker",
+              "ffmpeg",
+              "chromium",
+              "audio-player",
+              "ableton-max-for-live"
+            ]
+          },
+          "minVersion": { "type": "string" },
+          "optional": { "type": "boolean" },
+          "installHint": { "type": "string" }
+        }
+      }
+    },
+    "stacks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "note", "repositories", "packages", "installSteps"],
+        "properties": {
+          "label": { "type": "string" },
+          "note": { "type": "string" },
+          "repositories": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "packages": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "installSteps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["label", "command", "args"],
+              "properties": {
+                "label": { "type": "string" },
+                "command": { "type": "string" },
+                "args": { "type": "array", "items": { "type": "string" } },
+                "onlyIfMissing": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "installSteps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "command", "args"],
+        "properties": {
+          "label": { "type": "string" },
+          "command": { "type": "string" },
+          "args": { "type": "array", "items": { "type": "string" } },
+          "onlyIfMissing": { "type": "string" }
+        }
+      }
+    },
+    "envVars": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "postInstallHint": {
+      "type": "string"
+    },
+    "auditedNotes": {
+      "type": "string"
+    }
+  }
+}

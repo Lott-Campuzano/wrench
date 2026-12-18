@@ -1,0 +1,52 @@
+{
+  "id": "oc-1-studio",
+  "name": "OC-1 STUDIO",
+  "description": "Estudio de música en la terminal (estética Teenage Engineering) con secuenciador de 16 pasos, sintetizador local, Strudel, puente Ableton Live vía Max for Live e integración git.",
+  "repository": "https://github.com/Lott-Campuzano/oc1-studio.git",
+  "defaultBranch": "main",
+  "kind": "cli-tui",
+  "requires": [
+    {
+      "tool": "git",
+      "optional": false,
+      "installHint": "Instala git desde https://git-scm.com/"
+    },
+    {
+      "tool": "python3",
+      "minVersion": "3.10.0",
+      "optional": false,
+      "installHint": "Requiere Python >= 3.10 según pyproject.toml."
+    },
+    {
+      "tool": "pip",
+      "optional": false,
+      "installHint": "Necesario para instalar `textual>=1.0` en entorno virtual."
+    },
+    {
+      "tool": "audio-player",
+      "optional": true,
+      "installHint": "Reproductor del sistema: `afplay` (macOS), `aplay`/`paplay` (Linux) o PowerShell (Windows)."
+    }
+  ],
+  "installSteps": [
+    {
+      "label": "Clonar oc1-studio (rama main)",
+      "command": "git",
+      "args": ["clone", "--branch", "main", "https://github.com/Lott-Campuzano/oc1-studio.git", "{targetDir}/oc1-studio"],
+      "onlyIfMissing": "{targetDir}/oc1-studio"
+    },
+    {
+      "label": "Crear entorno virtual Python",
+      "command": "python3",
+      "args": ["-m", "venv", "{targetDir}/oc1-studio/.venv"],
+      "onlyIfMissing": "{targetDir}/oc1-studio/.venv"
+    },
+    {
+      "label": "Instalar paquete editable oc1studio (textual>=1.0)",
+      "command": "{targetDir}/oc1-studio/.venv/bin/pip",
+      "args": ["install", "-e", "{targetDir}/oc1-studio"]
+    }
+  ],
+  "postInstallHint": "Ejecuta `{targetDir}/oc1-studio/.venv/bin/oc1studio` (o `oc1studio play demos/demo_chip_boy.py`).",
+  "auditedNotes": "Auditado en Lott-Campuzano/oc1-studio: slug `oc1-studio`, pyproject.toml (setuptools>=68, textual>=1.0, CLI `oc1studio = oc1studio.cli:main`)."
+}

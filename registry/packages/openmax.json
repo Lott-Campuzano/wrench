@@ -1,0 +1,52 @@
+{
+  "id": "openmax",
+  "name": "OpenMAX",
+  "description": "Nueve dispositivos Max for Live de código abierto (OpenDrummer, OpenSynth, OpenChord, OpenVisual, OpenGrowl, OpenColor, OpenNature, OpenGrain, OpenGenius) generados con Python + py2max y motor OpenCV.",
+  "repository": "https://github.com/Lott-Campuzano/OpenMAX.git",
+  "defaultBranch": "master",
+  "kind": "audio-devices",
+  "requires": [
+    {
+      "tool": "git",
+      "optional": false,
+      "installHint": "Instala git desde https://git-scm.com/"
+    },
+    {
+      "tool": "python3",
+      "minVersion": "3.10.0",
+      "optional": false,
+      "installHint": "Instala Python 3.10+ para el motor OpenVisual (OpenCV) y build_devices.py."
+    },
+    {
+      "tool": "pip",
+      "optional": false,
+      "installHint": "Instala pip/venv para instalar opencv-python, numpy y py2max."
+    },
+    {
+      "tool": "ableton-max-for-live",
+      "optional": true,
+      "installHint": "Requiere Ableton Live 10, 11 o 12 con Max for Live para cargar los 9 archivos .amxd."
+    }
+  ],
+  "installSteps": [
+    {
+      "label": "Clonar OpenMAX (rama master)",
+      "command": "git",
+      "args": ["clone", "--branch", "master", "https://github.com/Lott-Campuzano/OpenMAX.git", "{targetDir}/OpenMAX"],
+      "onlyIfMissing": "{targetDir}/OpenMAX"
+    },
+    {
+      "label": "Crear entorno virtual Python para OpenVisual y py2max",
+      "command": "python3",
+      "args": ["-m", "venv", "{targetDir}/OpenMAX/.venv"],
+      "onlyIfMissing": "{targetDir}/OpenMAX/.venv"
+    },
+    {
+      "label": "Instalar dependencias Python (opencv-python, numpy, py2max)",
+      "command": "{targetDir}/OpenMAX/.venv/bin/pip",
+      "args": ["install", "opencv-python", "numpy", "py2max"]
+    }
+  ],
+  "postInstallHint": "Copia los `.amxd` de `devices/` a tu User Library de Ableton (`Max MIDI Effects`, `Max Instruments`, `Max Audio Effects`). Motor OpenVisual: `python3 src/openvisual_engine.py --lyrics devices/letras_ejemplo.txt`.",
+  "auditedNotes": "Auditado en Lott-Campuzano/OpenMAX: rama por defecto `master`, sin pyproject.toml; OpenVisual usa OpenCV+NumPy (1280x720@30fps sin GPU obligatoria) y src/build_devices.py usa py2max."
+}

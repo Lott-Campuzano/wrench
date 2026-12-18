@@ -1,0 +1,46 @@
+{
+  "id": "mini-cloud",
+  "name": "mini-cloud",
+  "description": "Nube privada minimalista: repositorio colectivo de archivos con intercambio P2P WebRTC entre máquinas, almacenamiento content-addressed SHA-256 y SQLite sin configuración (PHP + JS puro).",
+  "repository": "https://github.com/Lott-Campuzano/mini-cloud.git",
+  "defaultBranch": "main",
+  "kind": "web-app",
+  "requires": [
+    {
+      "tool": "git",
+      "optional": false,
+      "installHint": "Instala git desde https://git-scm.com/"
+    },
+    {
+      "tool": "php",
+      "minVersion": "8.1.0",
+      "optional": false,
+      "installHint": "Instala PHP 8.1+ (ej. `sudo apt-get install php php-sqlite3`)."
+    },
+    {
+      "tool": "php-pdo_sqlite",
+      "optional": false,
+      "installHint": "Habilita la extensión `pdo_sqlite` en PHP (`sudo apt-get install php-sqlite3`)."
+    }
+  ],
+  "installSteps": [
+    {
+      "label": "Clonar mini-cloud (rama main)",
+      "command": "git",
+      "args": ["clone", "--branch", "main", "https://github.com/Lott-Campuzano/mini-cloud.git", "{targetDir}/mini-cloud"],
+      "onlyIfMissing": "{targetDir}/mini-cloud"
+    }
+  ],
+  "envVars": [
+    "SAW_DB_DRIVER",
+    "SAW_DB_DSN",
+    "SAW_DB_USER",
+    "SAW_DB_PASS",
+    "SAW_SMTP_HOST",
+    "SAW_SMTP_PORT",
+    "SAW_SMTP_USER",
+    "SAW_SMTP_PASS"
+  ],
+  "postInstallHint": "Arranca en local con `php -S localhost:8000 -t {targetDir}/mini-cloud` (o `0.0.0.0:8000` en red LAN). SQLite y `uploads/` se crean automáticamente.",
+  "auditedNotes": "Auditado en Lott-Campuzano/mini-cloud (tag v1.0.0): sin package.json/composer.json obligatorios; PHP 8.1+ con pdo_sqlite y JS vanilla en assets/app.js + assets/p2p.js."
+}

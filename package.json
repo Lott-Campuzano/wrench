@@ -1,0 +1,23 @@
+{
+  "name": "@lott-campuzano/wrench",
+  "version": "0.0.0",
+  "description": "Wrench (reemplaza a Venus) — Instalador en un solo comando, preflight de dependencias selectivo, selector React vs. vanilla y base del futuro gestor de paquetes del ecosistema Lott Campuzano.",
+  "license": "MIT",
+  "author": "Lott-Campuzano",
+  "type": "module",
+  "bin": {
+    "wrench": "./bin/wrench.ts"
+  },
+  "scripts": {
+    "list": "node bin/wrench.ts list",
+    "doctor": "node bin/wrench.ts doctor",
+    "test": "node tests/wrench.test.ts"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Lott-Campuzano/wrench.git"
+  }
+}
