@@ -1,7 +1,7 @@
 {
   "id": "behemoth",
   "name": "Behemoth QA & E2E Suite",
-  "description": "Programa automatizado de pruebas de La Freqüencia: Playwright/E2E, contraste WCAG/APCA, controles globales (--ui-opacity, --ui-radius, --ui-radius-media) y compuerta ISO 25010/27001.",
+  "description": "Programa unificado de pruebas, calidad y seguridad de La Freqüencia: Playwright/E2E, contraste WCAG/APCA, controles globales (--ui-opacity, --ui-radius, --ui-radius-media), 13 dominios ISO 25010/27001, escáner Anti-Malware/Magic Bytes/Anti-SSRF y benchmark multimedia <800 ms.",
   "repository": "https://github.com/Lott-Campuzano/behemoth.git",
   "defaultBranch": "main",
   "kind": "qa-suite",
@@ -15,7 +15,7 @@
       "tool": "node",
       "minVersion": "22.0.0",
       "optional": false,
-      "installHint": "Instala Node.js 22+ para ejecutar módulos TypeScript y Playwright."
+      "installHint": "Instala Node.js 22+ para ejecutar módulos TypeScript, ISO QA y Playwright."
     },
     {
       "tool": "chromium",
@@ -40,8 +40,13 @@
       "command": "npm",
       "args": ["install", "--prefix", "{targetDir}/behemoth"],
       "onlyIfMissing": "{targetDir}/behemoth/node_modules"
+    },
+    {
+      "label": "Ejecutar autoverificación offline de Behemoth (contratos + Anti-Malware)",
+      "command": "npm",
+      "args": ["test", "--prefix", "{targetDir}/behemoth"]
     }
   ],
-  "postInstallHint": "Ejecuta `BASE_URL=http://127.0.0.1:3000 npm test` dentro de `behemoth` para correr las pruebas E2E y WCAG/APCA.",
-  "auditedNotes": "Evolución de pruebas E2E, accesibilidad y seguridad independiente de la versión de La Freqüencia."
+  "postInstallHint": "Ejecuta `npm test` (contratos + Anti-Malware), `node bin/run-qa.mjs --target ../frequencia` (13 dominios ISO) o `BASE_URL=http://127.0.0.1:3000 npm run test:e2e` dentro de `behemoth`.",
+  "auditedNotes": "Repositorio único unificado que fusiona `frequencia-security-qa` (13 dominios ISO, Anti-Malware, benchmark <800 ms, plantillas CI/CodeRabbit) y Behemoth (Playwright E2E + WCAG/APCA), independiente de la versión de La Freqüencia."
 }
