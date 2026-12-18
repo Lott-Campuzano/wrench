@@ -1,6 +1,6 @@
 /**
  * Wrench Target Stack Selector — Elige entre framework con React
- * (`react-nostalgia` + `motion` exclusivo de React) y base HTML/CSS/JS (`nostalgia-css`).
+ * (`react-nostalgia` + motor Audaz) y base HTML/CSS/JS (`nostalgia-css` + motor Audaz).
  */
 
 import readline from "node:readline/promises";
@@ -18,15 +18,15 @@ export interface StackChoiceInfo {
 export const STACK_CHOICES: Readonly<Record<NostalgiaStackId, StackChoiceInfo>> = {
   react: {
     id: "react",
-    label: "React / Next.js / Vite (`react-nostalgia` + `motion` exclusivo de React)",
-    packages: ["@lott-campuzano/nostalgia-ui", "@lott-campuzano/react-nostalgia", "framer-motion"],
-    motionNotice: "Aviso: `motion` (Framer Motion) es exclusivo de React.",
+    label: "React / Next.js / Vite (`react-nostalgia` + motor Audaz integrado)",
+    packages: ["@lott-campuzano/nostalgia-ui", "@lott-campuzano/react-nostalgia"],
+    motionNotice: "Incluye el motor Audaz integrado (reemplaza a Framer Motion sin dependencias externas).",
   },
   vanilla: {
     id: "vanilla",
-    label: "HTML / CSS por capas / JS vanilla sin React (`nostalgia-css`)",
+    label: "HTML / CSS por capas / JS vanilla sin React (`nostalgia-css` + Audaz)",
     packages: ["@lott-campuzano/nostalgia-ui", "@lott-campuzano/nostalgia-css"],
-    motionNotice: "Sin React ni Framer Motion; usa CSS por capas y runtime vanilla.",
+    motionNotice: "Sin React ni dependencias externas; usa CSS por capas, runtime vanilla y motor Audaz.",
   },
 };
 

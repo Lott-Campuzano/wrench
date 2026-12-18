@@ -50,7 +50,7 @@ await test("1. Todas las 5 recetas requeridas existen y pasan validación de sch
   assert.ok(minicloud.requires.some((req) => req.tool === "php-pdo_sqlite"));
 });
 
-await test("2. Selector de stack distingue React (react-nostalgia + motion) vs. vanilla (nostalgia-css)", async () => {
+await test("2. Selector de stack distingue React (react-nostalgia + Audaz) vs. vanilla (nostalgia-css + Audaz) sin framer-motion", async () => {
   assert.equal(normalizeStackFlag("react"), "react");
   assert.equal(normalizeStackFlag("vanilla"), "vanilla");
 
@@ -63,6 +63,7 @@ await test("2. Selector de stack distingue React (react-nostalgia + motion) vs. 
   });
   assert.equal(reactPlan.stack, "react");
   assert.ok(reactPlan.plannedSteps.some((s) => s.args.join(" ").includes("Lott-Campuzano/nostalgia-ui.git")));
+  assert.ok(reactPlan.plannedSteps.some((s) => s.args.join(" ").includes("audaz-engine.test.ts")));
   assert.ok(reactPlan.plannedSteps.some((s) => s.args.join(" ").includes("packages/react-nostalgia")));
 
   const vanillaPlan = await runInstallCommand({
