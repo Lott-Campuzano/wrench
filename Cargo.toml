@@ -1,0 +1,37 @@
+[package]
+name = "wrench"
+version = "0.1.0"
+edition = "2021"
+description = "Wrench — gestor de paquetes e instalador multi-ecosistema (APT, pacman, Homebrew, Chocolatey) con capas de compatibilidad (Wine, Proton, WSL, WSM, Darling) para Windows, Linux y macOS."
+license = "MIT"
+authors = ["Lott Campuzano <126848354+Lott-Campuzano@users.noreply.github.com>"]
+repository = "https://github.com/Lott-Campuzano/wrench"
+rust-version = "1.80"
+
+[lib]
+name = "wrench"
+path = "src/lib.rs"
+
+[[bin]]
+name = "wrench"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.5", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+quick-xml = "0.36"
+zip = { version = "2.2", default-features = false, features = ["deflate"] }
+sha2 = "0.10"
+dirs = "5"
+ureq = { version = "2.12", default-features = false, features = ["native-tls", "gzip"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+lto = "thin"
+strip = true
