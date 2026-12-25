@@ -10,23 +10,31 @@ permissions:
 
 jobs:
   build:
-    name: Binario ${{ matrix.asset }}
+    name: Ejecutables ${{ matrix.target }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
-            asset: wrench-linux-x86_64.tar.gz
+            installer_asset: wrench-installer-linux-x86_64
+            binary_asset: wrench-linux-x86_64
+            exe: ""
           - os: macos-latest
             target: aarch64-apple-darwin
-            asset: wrench-macos-aarch64.tar.gz
+            installer_asset: wrench-installer-macos-aarch64
+            binary_asset: wrench-macos-aarch64
+            exe: ""
           - os: macos-latest
             target: x86_64-apple-darwin
-            asset: wrench-macos-x86_64.tar.gz
+            installer_asset: wrench-installer-macos-x86_64
+            binary_asset: wrench-macos-x86_64
+            exe: ""
           - os: windows-latest
             target: x86_64-pc-windows-msvc
-            asset: wrench-windows-x86_64.zip
+            installer_asset: wrench-installer-windows-x86_64.exe
+            binary_asset: wrench-windows-x86_64.exe
+            exe: ".exe"
     runs-on: ${{ matrix.os }}
     steps:
       - name: Descargar repositorio
@@ -42,40 +50,39 @@ jobs:
         with:
           key: ${{ matrix.target }}
 
-      - name: Dependencias nativas (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y pkg-config libssl-dev
+      - name: Compilar binario base
+        run: cargo build --release --locked --target ${{ matrix.target }} --bin wrench
 
-      - name: Compilar release
-        run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Compilar instalador ejecutable con Wrench embebido
+        env:
+          WRENCH_EMBED_BIN: ${{ github.workspace }}/target/${{ matrix.target }}/release/wrench${{ matrix.exe }}
+        run: cargo build --release --locked --target ${{ matrix.target }} --features installer --bin wrench-installer
 
-      - name: Empaquetar (Linux/macOS)
+      - name: Preparar ejecutables (Linux/macOS)
         if: runner.os != 'Windows'
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p dist/pkg
-          cp "target/${{ matrix.target }}/release/wrench" dist/pkg/wrench
-          chmod +x dist/pkg/wrench
-          tar -C dist/pkg -czf "dist/${{ matrix.asset }}" wrench
+          mkdir -p dist
+          cp "target/${{ matrix.target }}/release/wrench" "dist/${{ matrix.binary_asset }}"
+          cp "target/${{ matrix.target }}/release/wrench-installer" "dist/${{ matrix.installer_asset }}"
+          chmod +x "dist/${{ matrix.binary_asset }}" "dist/${{ matrix.installer_asset }}"
           ls -la dist
 
-      - name: Empaquetar (Windows)
+      - name: Preparar ejecutables (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path dist\pkg | Out-Null
-          Copy-Item "target\${{ matrix.target }}\release\wrench.exe" dist\pkg\wrench.exe
-          Compress-Archive -Path dist\pkg\wrench.exe -DestinationPath "dist\${{ matrix.asset }}" -Force
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item "target\${{ matrix.target }}\release\wrench.exe" "dist\${{ matrix.binary_asset }}"
+          Copy-Item "target\${{ matrix.target }}\release\wrench-installer.exe" "dist\${{ matrix.installer_asset }}"
           Get-ChildItem dist
 
       - name: Subir artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.asset }}
-          path: dist/${{ matrix.asset }}
+          name: ejecutables-${{ matrix.target }}
+          path: dist/*
           if-no-files-found: error
 
   publish:

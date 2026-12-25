@@ -1,7 +1,7 @@
 {
   "id": "behemoth",
   "name": "Behemoth QA & E2E Suite",
-  "description": "Programa unificado de pruebas, calidad y seguridad de La Freqüencia: Playwright/E2E, contraste WCAG/APCA, controles globales (--ui-opacity, --ui-radius, --ui-radius-media), 13 dominios ISO 25010/27001, escáner Anti-Malware/Magic Bytes/Anti-SSRF y benchmark multimedia <800 ms.",
+  "description": "Programa unificado de pruebas, calidad y seguridad: Playwright/E2E, contraste WCAG/APCA, controles globales (--ui-opacity, --ui-radius, --ui-radius-media), 13 dominios ISO 25010/27001, escáner Anti-Malware/Magic Bytes/Anti-SSRF y benchmark multimedia <800 ms.",
   "repository": "https://github.com/Lott-Campuzano/behemoth.git",
   "defaultBranch": "main",
   "kind": "qa-suite",
@@ -18,9 +18,14 @@
       "installHint": "Instala Node.js 22+ para ejecutar módulos TypeScript, ISO QA y Playwright."
     },
     {
+      "tool": "pnpm",
+      "optional": false,
+      "installHint": "Activa pnpm con `corepack enable pnpm`. Wrench usa pnpm (nunca npm) por seguridad."
+    },
+    {
       "tool": "chromium",
       "optional": false,
-      "installHint": "Instala Chromium con `npx playwright install chromium` o Google Chrome del sistema."
+      "installHint": "Tras `pnpm install`, instala Chromium con `pnpm --dir behemoth exec playwright install chromium` o usa Google Chrome del sistema."
     },
     {
       "tool": "ffmpeg",
@@ -36,17 +41,17 @@
       "onlyIfMissing": "{targetDir}/behemoth"
     },
     {
-      "label": "Instalar dependencias de Playwright",
-      "command": "npm",
-      "args": ["install", "--prefix", "{targetDir}/behemoth"],
+      "label": "Instalar dependencias de Playwright con pnpm",
+      "command": "pnpm",
+      "args": ["--dir", "{targetDir}/behemoth", "install", "--ignore-scripts", "--no-frozen-lockfile"],
       "onlyIfMissing": "{targetDir}/behemoth/node_modules"
     },
     {
       "label": "Ejecutar autoverificación offline de Behemoth (contratos + Anti-Malware)",
-      "command": "npm",
-      "args": ["test", "--prefix", "{targetDir}/behemoth"]
+      "command": "pnpm",
+      "args": ["--dir", "{targetDir}/behemoth", "test"]
     }
   ],
-  "postInstallHint": "Ejecuta `npm test` (contratos + Anti-Malware), `node bin/run-qa.mjs --target ../frequencia` (13 dominios ISO) o `BASE_URL=http://127.0.0.1:3000 npm run test:e2e` dentro de `behemoth`.",
-  "auditedNotes": "Repositorio único unificado que fusiona `frequencia-security-qa` (13 dominios ISO, Anti-Malware, benchmark <800 ms, plantillas CI/CodeRabbit) y Behemoth (Playwright E2E + WCAG/APCA), independiente de la versión de La Freqüencia."
+  "postInstallHint": "Ejecuta `pnpm --dir behemoth test` (contratos + Anti-Malware), `pnpm --dir behemoth exec node bin/run-qa.mjs --target ../mi-proyecto` (13 dominios ISO) o `pnpm --dir behemoth run test:e2e` dentro de `behemoth` (antes instala Chromium con `pnpm --dir behemoth exec playwright install chromium`).",
+  "auditedNotes": "Repositorio único unificado que fusiona el módulo de seguridad y QA (13 dominios ISO, Anti-Malware, benchmark <800 ms, plantillas CI/CodeRabbit) y Behemoth (Playwright E2E + WCAG/APCA)."
 }

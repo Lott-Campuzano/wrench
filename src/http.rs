@@ -4,7 +4,11 @@ use std::io::{Read, Write};
 use std::path::Path;
 use std::time::Duration;
 
-pub const USER_AGENT: &str = "wrench/0.1.0 (+https://github.com/Lott-Campuzano/wrench)";
+pub const USER_AGENT: &str = concat!(
+    "wrench/",
+    env!("CARGO_PKG_VERSION"),
+    " (+https://github.com/Lott-Campuzano/wrench)"
+);
 
 fn agent(read_timeout_secs: u64) -> ureq::Agent {
     ureq::AgentBuilder::new()

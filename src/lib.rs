@@ -12,6 +12,7 @@ pub mod platform;
 pub mod preflight;
 pub mod registry;
 pub mod runtime;
+pub mod selfmanage;
 pub mod sources;
 pub mod stacks;
 pub mod state;

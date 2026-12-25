@@ -12,10 +12,6 @@ pub enum ToolKey {
     Node,
     #[serde(rename = "pnpm")]
     Pnpm,
-    #[serde(rename = "npm")]
-    Npm,
-    #[serde(rename = "bun")]
-    Bun,
     #[serde(rename = "python3")]
     Python3,
     #[serde(rename = "pip")]
@@ -37,12 +33,10 @@ pub enum ToolKey {
 }
 
 impl ToolKey {
-    pub const ALL: [ToolKey; 14] = [
+    pub const ALL: [ToolKey; 12] = [
         ToolKey::Git,
         ToolKey::Node,
         ToolKey::Pnpm,
-        ToolKey::Npm,
-        ToolKey::Bun,
         ToolKey::Python3,
         ToolKey::Pip,
         ToolKey::Php,
@@ -59,8 +53,6 @@ impl ToolKey {
             ToolKey::Git => "git",
             ToolKey::Node => "node",
             ToolKey::Pnpm => "pnpm",
-            ToolKey::Npm => "npm",
-            ToolKey::Bun => "bun",
             ToolKey::Python3 => "python3",
             ToolKey::Pip => "pip",
             ToolKey::Php => "php",
@@ -230,8 +222,6 @@ pub fn detect_tool(tool: ToolKey) -> DetectedTool {
         ToolKey::Git => detect_simple(tool, &[("git", &["--version"])]),
         ToolKey::Node => detect_simple(tool, &[("node", &["--version"])]),
         ToolKey::Pnpm => detect_simple(tool, &[("pnpm", &["--version"])]),
-        ToolKey::Npm => detect_simple(tool, &[("npm", &["--version"])]),
-        ToolKey::Bun => detect_simple(tool, &[("bun", &["--version"])]),
         ToolKey::Docker => detect_simple(tool, &[("docker", &["--version"])]),
         ToolKey::Ffmpeg => detect_simple(tool, &[("ffmpeg", &["-version"])]),
         ToolKey::Python3 => match resolve_python_program() {

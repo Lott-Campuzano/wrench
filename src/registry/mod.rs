@@ -143,6 +143,56 @@ fn valid_id(id: &str) -> bool {
         && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
 }
 
+/// Normaliza el nombre de un comando ejecutable (sin ruta ni extensión de Windows).
+fn command_stem(raw: &str) -> String {
+    let trimmed = raw
+        .trim()
+        .trim_matches(|c: char| {
+            matches!(
+                c,
+                '"' | '\'' | '`' | '(' | ')' | ';' | '&' | '|' | '<' | '>' | ','
+            )
+        })
+        .trim();
+    let base = trimmed.rsplit(['/', '\\']).next().unwrap_or(trimmed);
+    let lower = base.to_ascii_lowercase();
+    for ext in [".exe", ".cmd", ".bat", ".ps1"] {
+        if let Some(stem) = lower.strip_suffix(ext) {
+            return stem.to_string();
+        }
+    }
+    lower
+}
+
+/// Gestores de paquetes JavaScript prohibidos por seguridad. Wrench solo usa pnpm.
+fn forbidden_js_package_manager(raw: &str) -> Option<&'static str> {
+    match command_stem(raw).as_str() {
+        "npm" => Some("npm"),
+        "npx" => Some("npx"),
+        "yarn" | "yarnpkg" => Some("yarn"),
+        "bun" | "bunx" => Some("bun"),
+        _ => None,
+    }
+}
+
+fn validate_step_package_manager(step: &InstallStep, ctx: &str, index: usize) -> std::result::Result<(), String> {
+    if let Some(pm) = forbidden_js_package_manager(&step.command) {
+        return Err(format!(
+            "{ctx}: installSteps[{index}].command '{pm}' está prohibido por seguridad; usa 'pnpm' (p. ej. 'pnpm install' o 'pnpm exec ...')"
+        ));
+    }
+    for (arg_index, arg) in step.args.iter().enumerate() {
+        for token in arg.split_whitespace() {
+            if let Some(pm) = forbidden_js_package_manager(token) {
+                return Err(format!(
+                    "{ctx}: installSteps[{index}].args[{arg_index}] invoca '{pm}', prohibido por seguridad; usa 'pnpm'"
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
 fn validate_steps(steps: &[InstallStep], ctx: &str) -> std::result::Result<(), String> {
     for (i, step) in steps.iter().enumerate() {
         if step.label.trim().is_empty() {
@@ -151,11 +201,30 @@ fn validate_steps(steps: &[InstallStep], ctx: &str) -> std::result::Result<(), S
         if step.command.trim().is_empty() {
             return Err(format!("{ctx}: installSteps[{i}].command vacío"));
         }
+        validate_step_package_manager(step, ctx, i)?;
+    }
+    Ok(())
+}
+
+fn reject_forbidden_requirement_tools(raw: &serde_json::Value) -> std::result::Result<(), String> {
+    let Some(requires) = raw.get("requires").and_then(|v| v.as_array()) else {
+        return Ok(());
+    };
+    for req in requires {
+        if let Some(tool) = req.get("tool").and_then(|v| v.as_str()) {
+            let lower = tool.to_ascii_lowercase();
+            if matches!(lower.as_str(), "npm" | "npx" | "yarn" | "bun") {
+                return Err(format!(
+                    "herramienta '{tool}' prohibida por seguridad; usa 'pnpm'"
+                ));
+            }
+        }
     }
     Ok(())
 }
 
 pub fn validate_recipe(raw: serde_json::Value) -> std::result::Result<PackageRecipe, String> {
+    reject_forbidden_requirement_tools(&raw)?;
     let recipe: PackageRecipe = serde_json::from_value(raw).map_err(|e| e.to_string())?;
     if !valid_id(&recipe.id) {
         return Err(format!("campo 'id' mal formado ({})", recipe.id));

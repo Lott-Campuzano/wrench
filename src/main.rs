@@ -5,6 +5,7 @@ use clap::{Args, Parser, Subcommand};
 use wrench::commands;
 use wrench::error::{Result, WrenchError};
 use wrench::registry;
+use wrench::selfmanage;
 
 #[derive(Debug, Parser)]
 #[command(
@@ -44,6 +45,25 @@ enum Commands {
     Sources,
     /// Muestra el estado de los runtimes y capas de compatibilidad en este host.
     Runtimes,
+    /// Gestión del propio Wrench (desinstalación completa sin dejar rastro).
+    #[command(name = "self")]
+    SelfManage {
+        #[command(subcommand)]
+        command: SelfCommands,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+enum SelfCommands {
+    /// Desinstala Wrench por completo: binario, PATH, paquetes, entornos, recetas, estado, datos y caché.
+    Uninstall {
+        /// No pide confirmación interactiva.
+        #[arg(long)]
+        yes: bool,
+        /// Muestra el plan de desinstalación sin modificar el sistema.
+        #[arg(long)]
+        dry_run: bool,
+    },
 }
 
 #[derive(Debug, Args)]
@@ -316,6 +336,18 @@ fn run(cli: Cli) -> Result<()> {
                 backend,
                 command,
             } => commands::pkg_exec(&source, backend.as_deref(), &command, json),
+        },
+        Commands::SelfManage { command } => match command {
+            SelfCommands::Uninstall { yes, dry_run } => {
+                selfmanage::uninstall_cli(selfmanage::UninstallOptions {
+                    yes,
+                    dry_run,
+                    json_output: json,
+                    from_installer: false,
+                    install_dir_override: None,
+                })?;
+                Ok(())
+            }
         },
     }
 }

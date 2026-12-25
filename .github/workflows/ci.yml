@@ -26,14 +26,59 @@ jobs:
       - name: Caché de Cargo
         uses: Swatinem/rust-cache@v2
 
-      - name: Dependencias nativas (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y pkg-config libssl-dev
-
       - name: Compilar y ejecutar pruebas
         run: cargo test --locked --verbose
 
-      - name: Compilar release
-        run: cargo build --release --locked
+      - name: Compilar binario release
+        run: cargo build --release --locked --bin wrench
+
+      - name: Compilar instalador ejecutable (Linux/macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export WRENCH_EMBED_BIN="${{ github.workspace }}/target/release/wrench"
+          cargo build --release --locked --features installer --bin wrench-installer
+
+      - name: Compilar instalador ejecutable (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:WRENCH_EMBED_BIN = "${{ github.workspace }}\target\release\wrench.exe"
+          cargo build --release --locked --features installer --bin wrench-installer
+
+      - name: Probar instalación y autodesinstalación (Linux/macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          smoke="$RUNNER_TEMP/wrench-smoke"
+          rm -rf "$smoke"
+          ./target/release/wrench-installer --install-dir "$smoke" --json --no-pause
+          "$smoke/wrench" --version
+          "$smoke/wrench" list --json > /dev/null
+          "$smoke/wrench" self uninstall --yes --json
+          test ! -e "$smoke/wrench"
+          test ! -e "$smoke"
+
+      - name: Probar instalación y autodesinstalación (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $smoke = Join-Path $env:RUNNER_TEMP 'wrench-smoke'
+          if (Test-Path $smoke) { Remove-Item -Recurse -Force $smoke }
+          & .\target\release\wrench-installer.exe --install-dir $smoke --json --no-pause
+          if ($LASTEXITCODE -ne 0) { throw "wrench-installer falló con código $LASTEXITCODE" }
+          & "$smoke\wrench.exe" --version
+          if ($LASTEXITCODE -ne 0) { throw "wrench --version falló con código $LASTEXITCODE" }
+          & "$smoke\wrench.exe" list --json | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "wrench list --json falló con código $LASTEXITCODE" }
+          & "$smoke\wrench.exe" self uninstall --yes --json | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "wrench self uninstall falló con código $LASTEXITCODE" }
+          $deadline = (Get-Date).AddSeconds(60)
+          while (((Test-Path "$smoke\wrench.exe") -or (Test-Path $smoke)) -and ((Get-Date) -lt $deadline)) {
+            Start-Sleep -Milliseconds 250
+          }
+          if (Test-Path "$smoke\wrench.exe") { throw "wrench.exe no se autoeliminó tras desinstalar" }
+          if (Test-Path $smoke) { throw "El directorio de instalación no se eliminó tras desinstalar" }

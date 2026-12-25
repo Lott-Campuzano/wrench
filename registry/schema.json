@@ -56,8 +56,6 @@
               "git",
               "node",
               "pnpm",
-              "npm",
-              "bun",
               "python3",
               "pip",
               "php",

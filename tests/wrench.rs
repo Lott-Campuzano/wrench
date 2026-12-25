@@ -6,6 +6,7 @@ use wrench::backend::Backend;
 use wrench::commands;
 use wrench::platform::HostOs;
 use wrench::registry;
+use wrench::selfmanage;
 use wrench::sources::model::{
     version_looks_prerelease, PackageFormat, SourceId,
 };
@@ -144,7 +145,7 @@ fn doctor_reports_valid_registry_and_versioning_is_independent() {
     let version = env!("CARGO_PKG_VERSION");
     assert!(
         !version.starts_with("3."),
-        "wrench no debe heredar la versión 3.x de La Frecuencia (actual: {version})"
+        "la versión de wrench no debe empezar por 3.x (actual: {version})"
     );
 }
 
@@ -622,6 +623,224 @@ fn uninstall_recipe_removes_only_directories_it_created() {
     assert!(dir.path().exists(), "el directorio padre no debe tocarse");
     let after = state::load_state().unwrap();
     assert!(!after.recipes.contains_key("recipe:nostalgia"));
+}
+
+#[test]
+fn registry_uses_pnpm_and_rejects_npm_or_other_js_package_managers() {
+    let recipes = registry::load_recipes_or_err(None).expect("registry embebido válido");
+
+    let behemoth = registry::find_recipe(&recipes, "behemoth").expect("behemoth");
+    let pnpm_req = behemoth
+        .requires
+        .iter()
+        .find(|r| r.tool.as_str() == "pnpm")
+        .expect("behemoth debe requerir pnpm");
+    assert!(!pnpm_req.optional, "pnpm debe ser obligatorio");
+    assert!(
+        behemoth.install_steps.iter().all(|s| s.command != "npm"
+            && s.command != "npx"
+            && s.command != "yarn"
+            && s.command != "bun"),
+        "behemoth no debe invocar npm/npx/yarn/bun"
+    );
+    let install = behemoth
+        .install_steps
+        .iter()
+        .find(|s| s.args.iter().any(|a| a == "install"))
+        .expect("paso de instalación de dependencias");
+    assert_eq!(install.command, "pnpm");
+    assert!(install.args.iter().any(|a| a == "--ignore-scripts"));
+    assert!(
+        behemoth
+            .post_install_hint
+            .contains("pnpm")
+            && !behemoth.post_install_hint.contains("npm run")
+    );
+
+    let nostalgia = registry::find_recipe(&recipes, "nostalgia").expect("nostalgia");
+    let pnpm_req = nostalgia
+        .requires
+        .iter()
+        .find(|r| r.tool.as_str() == "pnpm")
+        .expect("nostalgia debe requerir pnpm");
+    assert!(!pnpm_req.optional, "pnpm no debe ser opcional en nostalgia");
+
+    // Un recipe personalizado que invoque npm/npx/yarn/bun debe ser rechazado.
+    let raw_behemoth: serde_json::Value =
+        serde_json::from_str(include_str!("../registry/packages/behemoth.json")).unwrap();
+    for forbidden in ["npm", "npx", "yarn", "bun"] {
+        let mut mutated = raw_behemoth.clone();
+        mutated["installSteps"][1]["command"] = serde_json::json!(forbidden);
+        let err = registry::validate_recipe(mutated).expect_err("debe rechazar el gestor prohibido");
+        assert!(err.contains("prohibido"), "error inesperado: {err}");
+        assert!(err.contains("pnpm"), "el error debe recomendar pnpm: {err}");
+    }
+    let mut mutated = raw_behemoth.clone();
+    mutated["installSteps"][1]["command"] = serde_json::json!("sh");
+    mutated["installSteps"][1]["args"] = serde_json::json!(["-c", "npm install"]);
+    let err = registry::validate_recipe(mutated).expect_err("debe rechazar npm dentro de args");
+    assert!(err.contains("prohibido") && err.contains("pnpm"), "error: {err}");
+
+    // Tampoco se acepta npm/bun como herramienta requerida.
+    let mut mutated = raw_behemoth.clone();
+    mutated["requires"][0]["tool"] = serde_json::json!("npm");
+    let err = registry::validate_recipe(mutated).expect_err("debe rechazar requisito npm");
+    assert!(err.contains("npm") && err.contains("pnpm"), "error: {err}");
+
+    // pnpm sí es aceptado.
+    let mut mutated = raw_behemoth;
+    mutated["installSteps"][1]["command"] = serde_json::json!("pnpm");
+    mutated["installSteps"][1]["args"] = serde_json::json!(["--dir", "{targetDir}/behemoth", "install"]);
+    assert!(registry::validate_recipe(mutated).is_ok());
+}
+
+#[test]
+fn installer_marker_blocks_are_removed_without_touching_user_content() {
+    let dir = "/tmp/wrench path with 'quote'";
+    let block = selfmanage::marker_block(dir, false);
+    assert!(block.contains("export PATH='"));
+    assert!(block.contains(":\"$PATH\""));
+    assert!(block.contains("wrench path with"));
+    assert!(block.contains("quote"));
+    assert!(block.contains("'\\''"), "debe escapar comillas simples para sh");
+    let content = format!("export USER_VAR=1\n{block}echo fin\n");
+    let (rest, removed) = selfmanage::strip_marker_blocks(&content);
+    assert_eq!(removed, 1);
+    assert!(rest.contains("export USER_VAR=1"));
+    assert!(rest.contains("echo fin"));
+    assert!(!rest.contains(selfmanage::PATH_BLOCK_BEGIN));
+    assert!(!rest.contains(selfmanage::PATH_BLOCK_END));
+
+    let fish_block = selfmanage::marker_block("/opt/wrench", true);
+    assert!(fish_block.contains("fish_add_path '/opt/wrench'"));
+    let (rest, removed) = selfmanage::strip_marker_blocks(&fish_block);
+    assert_eq!(removed, 1);
+    assert!(rest.trim().is_empty());
+}
+
+#[test]
+fn self_uninstall_removes_binary_data_cache_recipe_dirs_and_path_blocks() {
+    let dir = tempfile::tempdir().unwrap();
+    let home = dir.path().join("home");
+    let install_dir = dir.path().join("installed");
+    let data_root = dir.path().join("data");
+    let cache_root = dir.path().join("cache");
+    for p in [&home, &install_dir, &data_root, &cache_root] {
+        std::fs::create_dir_all(p).unwrap();
+    }
+
+    // Simula una instalación real: binario en su directorio y manifiesto con su rastro.
+    let installed_bin = install_dir.join(selfmanage::binary_filename());
+    std::fs::copy(env!("CARGO_BIN_EXE_wrench"), &installed_bin).unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&installed_bin, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+
+    let block = selfmanage::marker_block(&install_dir.to_string_lossy(), false);
+    let bashrc = home.join(".bashrc");
+    let profile = home.join(".profile");
+    std::fs::write(&bashrc, format!("export KEEP_ME=1\n{block}")).unwrap();
+    std::fs::write(&profile, &block).unwrap();
+
+    let recipe_dir = dir.path().join("recipe-created");
+    std::fs::create_dir_all(&recipe_dir).unwrap();
+    std::fs::write(recipe_dir.join("archivo.txt"), "contenido").unwrap();
+
+    let mut st = State {
+        schema_version: 1,
+        ..State::default()
+    };
+    st.recipes.insert(
+        "recipe:demo".into(),
+        RecipeRecord {
+            id: "demo".into(),
+            name: "Demo".into(),
+            target_dir: dir.path().to_string_lossy().to_string(),
+            stack: None,
+            created_dirs: vec![recipe_dir.to_string_lossy().to_string()],
+            installed_at: 1,
+        },
+    );
+    std::fs::write(
+        data_root.join("state.json"),
+        serde_json::to_string_pretty(&st).unwrap(),
+    )
+    .unwrap();
+    let manifest = serde_json::json!({
+        "schemaVersion": 1,
+        "version": env!("CARGO_PKG_VERSION"),
+        "installedAt": 1,
+        "installDir": install_dir.to_string_lossy(),
+        "binaryPath": installed_bin.to_string_lossy(),
+        "createdRcFiles": [profile.to_string_lossy()],
+        "pathModified": false,
+        "createdInstallDir": true
+    });
+    std::fs::write(
+        data_root.join("install.json"),
+        serde_json::to_string_pretty(&manifest).unwrap(),
+    )
+    .unwrap();
+    std::fs::write(cache_root.join("temporal.bin"), "x").unwrap();
+
+    let output = Command::new(&installed_bin)
+        .args(["self", "uninstall", "--yes", "--json"])
+        .env("HOME", &home)
+        .env("USERPROFILE", &home)
+        .env("WRENCH_DATA_DIR", &data_root)
+        .env("WRENCH_CACHE_DIR", &cache_root)
+        .env_remove("WRENCH_STATE_FILE")
+        .env("SHELL", "/bin/bash")
+        .output()
+        .expect("ejecutar wrench self uninstall");
+    assert!(
+        output.status.success(),
+        "self uninstall falló: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let report: serde_json::Value =
+        serde_json::from_slice(&output.stdout).expect("reporte JSON de self uninstall");
+    assert_eq!(report["dryRun"], false);
+    assert_eq!(report["stateFileRemoved"], true);
+    assert_eq!(report["dataRootRemoved"], true);
+    assert_eq!(report["cacheRootRemoved"], true);
+    assert!(report["warnings"].as_array().map(|a| a.is_empty()).unwrap_or(false));
+    #[cfg(unix)]
+    assert_eq!(report["binaryRemoved"], true);
+    #[cfg(windows)]
+    assert!(
+        report["binaryNote"]
+            .as_str()
+            .map(|s| s.contains("eliminará automáticamente"))
+            .unwrap_or(false),
+        "nota binario: {}",
+        report["binaryNote"]
+    );
+
+    assert!(!data_root.exists(), "debe eliminar la raíz de datos");
+    assert!(!cache_root.exists(), "debe eliminar la raíz de caché");
+    assert!(!recipe_dir.exists(), "debe eliminar directorios creados por recetas");
+
+    #[cfg(unix)]
+    {
+        let bashrc_text = std::fs::read_to_string(&bashrc).unwrap();
+        assert!(bashrc_text.contains("KEEP_ME"), "no debe tocar contenido ajeno");
+        assert!(!bashrc_text.contains(selfmanage::PATH_BLOCK_BEGIN));
+        assert!(!profile.exists(), "debe eliminar archivos de perfil creados por el instalador");
+    }
+    #[cfg(not(unix))]
+    let _ = (&bashrc, &profile);
+
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    while (installed_bin.exists() || install_dir.exists())
+        && std::time::Instant::now() < deadline
+    {
+        std::thread::sleep(std::time::Duration::from_millis(200));
+    }
+    assert!(!installed_bin.exists(), "el binario debe eliminarse");
+    assert!(!install_dir.exists(), "el directorio de instalación creado por Wrench debe eliminarse");
 }
 
 #[test]

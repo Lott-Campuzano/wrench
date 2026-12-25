@@ -20,8 +20,8 @@
     },
     {
       "tool": "pnpm",
-      "optional": true,
-      "installHint": "Activa pnpm con `corepack enable pnpm` (alternativa: npm o bun)"
+      "optional": false,
+      "installHint": "Activa pnpm con `corepack enable pnpm`. Wrench usa pnpm (nunca npm) por seguridad."
     }
   ],
   "stacks": {
