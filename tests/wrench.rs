@@ -844,6 +844,34 @@ fn self_uninstall_removes_binary_data_cache_recipe_dirs_and_path_blocks() {
 }
 
 #[test]
+fn nupkg_extraction_blocks_path_traversal_and_extracts_regular_files() {
+    use std::io::Write;
+
+    let dir = tempfile::tempdir().unwrap();
+    let nupkg = dir.path().join("sample.nupkg");
+    {
+        let file = std::fs::File::create(&nupkg).unwrap();
+        let mut writer = zip::ZipWriter::new(file);
+        let options = zip::write::SimpleFileOptions::default();
+        writer.start_file("tools/install.exe", options).unwrap();
+        writer.write_all(b"payload").unwrap();
+        writer.start_file("../escape.txt", options).unwrap();
+        writer.write_all(b"evil").unwrap();
+        writer.finish().unwrap();
+    }
+
+    let dest = dir.path().join("extracted");
+    let files = wrench::sources::extract_nupkg(&nupkg, &dest).expect("extraer nupkg");
+    assert_eq!(files.len(), 1);
+    assert_eq!(
+        std::fs::read(dest.join("tools").join("install.exe")).unwrap(),
+        b"payload"
+    );
+    assert!(!dest.join("escape.txt").exists());
+    assert!(!dir.path().join("escape.txt").exists());
+}
+
+#[test]
 fn cli_list_and_recipe_plan_json_are_machine_readable() {
     let exe = env!("CARGO_BIN_EXE_wrench");
     let list = Command::new(exe)
