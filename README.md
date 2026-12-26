@@ -4,6 +4,8 @@
 
 > **Regla estricta de versionado:** `wrench` mantiene su propia numeración de versiones, independiente de cualquier otro proyecto.
 
+**Web y documentación:** [lott-campuzano.github.io/wrench](https://lott-campuzano.github.io/wrench/) · **Código fuente:** [github.com/Lott-Campuzano/wrench](https://github.com/Lott-Campuzano/wrench)
+
 ---
 
 ## Qué hace

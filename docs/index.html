@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wrench — Instalador y gestor de paquetes multi-ecosistema</title>
+  <meta name="description" content="Wrench es un instalador ejecutable y gestor de paquetes multi-ecosistema escrito en Rust para Windows, Linux y macOS. Instala paquetes estables de APT, pacman, Homebrew y Chocolatey y desinstálalo todo sin dejar rastro.">
+  <meta name="theme-color" content="#f6f2e8">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Wrench — Un binario. Cero rastros.">
+  <meta property="og:description" content="Instalador ejecutable y gestor de paquetes multi-ecosistema para Windows, Linux y macOS. APT, pacman, Homebrew y Chocolatey con pnpm obligatorio y desinstalación completa.">
+  <meta property="og:url" content="https://lott-campuzano.github.io/wrench/">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://lott-campuzano.github.io/wrench/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%23181b17'/%3E%3Cpath d='M11 18h9l5 21 5-21h4l5 21 5-21h9l-9 29h-9l-3.5-14L29 47h-9z' fill='%23f6f2e8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#inicio" aria-label="Wrench, ir al inicio">
+        <span class="brand-mark" aria-hidden="true">W</span>
+        <span>wrench</span>
+      </a>
+      <nav class="site-nav" aria-label="Navegación principal">
+        <ul>
+          <li><a href="#caracteristicas">Características</a></li>
+          <li><a href="#recetas">Recetas</a></li>
+          <li><a href="#instalar">Instalar</a></li>
+          <li><a href="#docs">Documentación</a></li>
+          <li><a class="nav-github" href="https://github.com/Lott-Campuzano/wrench" rel="noopener">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section class="hero" id="inicio" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Rust · Windows · Linux · macOS</p>
+          <h1 id="hero-title">Un binario.<br><span class="hero-accent">Cero rastros.</span></h1>
+          <p class="lead">Wrench es el instalador ejecutable y gestor de paquetes multi-ecosistema para Windows, Linux y macOS. Instala paquetes estables de APT, pacman, Homebrew y Chocolatey, y desinstálalo todo sin dejar rastro.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/Lott-Campuzano/wrench/releases/latest/download/wrench-installer-windows-x86_64.exe">Descargar para Windows</a>
+            <a class="btn btn-secondary" href="#docs">Leer la documentación</a>
+          </div>
+          <p class="hero-meta">v0.1.2 · Licencia MIT · Instalador ejecutable para Windows, Linux y macOS</p>
+        </div>
+
+        <figure class="hero-figure">
+          <div class="terminal" role="img" aria-label="Ejemplo de uso de Wrench en una terminal: instalar la receta nostalgia, ejecutar doctor y planificar la desinstalación completa.">
+            <div class="terminal-bar" aria-hidden="true">
+              <span class="terminal-dots"><span></span><span></span><span></span></span>
+              <span class="terminal-title">wrench — terminal</span>
+            </div>
+            <pre><code><span class="prompt">$</span> wrench install nostalgia --stack react
+<span class="ok">✓</span> preflight superado · pnpm obligatorio
+<span class="ok">✓</span> receta instalada en ./nostalgia
+
+<span class="prompt">$</span> wrench doctor
+<span class="ok">✓</span> registry válido · 5 recetas auditadas
+<span class="ok">✓</span> capas de compatibilidad detectadas
+
+<span class="prompt">$</span> wrench self uninstall --dry-run
+<span class="dim"># binario · PATH · paquetes · datos · caché</span>
+<span class="prompt">$</span> <span class="dim">_</span></code></pre>
+          </div>
+          <figcaption>Los mismos comandos en Windows, Linux y macOS.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="fact-bar" aria-label="Wrench en cifras">
+      <div class="container fact-grid">
+        <div class="fact">
+          <span class="fact-value">3</span>
+          <span class="fact-label">Sistemas operativos con <strong>instalador ejecutable nativo</strong></span>
+        </div>
+        <div class="fact">
+          <span class="fact-value">4</span>
+          <span class="fact-label">Fuentes estables: <strong>APT, pacman, Homebrew y Chocolatey</strong></span>
+        </div>
+        <div class="fact">
+          <span class="fact-value">5</span>
+          <span class="fact-label">Recetas auditadas <strong>embebidas en el binario</strong></span>
+        </div>
+        <div class="fact">
+          <span class="fact-value">0</span>
+          <span class="fact-label">Scripts de instalación: <strong>nada de bash ni PowerShell</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="caracteristicas" aria-labelledby="features-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Por qué Wrench</p>
+            <h2 id="features-title">Un gestor de paquetes que también sabe desaparecer.</h2>
+          </div>
+          <p class="section-lead">Diseñado para instalar lo que necesitas en el sistema operativo que tengas delante y para devolverte la máquina exactamente como estaba cuando ya no lo quieras.</p>
+        </div>
+
+        <ul class="feature-list">
+          <li class="feature-item">
+            <span class="feature-index" aria-hidden="true">01</span>
+            <div>
+              <h3>Instalador 100 % ejecutable</h3>
+              <p>Un binario nativo con Wrench embebido. Lo abres, actualiza el <code>PATH</code>, verifica que <code>wrench --version</code> y <code>wrench list --json</code> funcionen y se pausa para que leas el resultado. Sin scripts de instalación.</p>
+            </div>
+          </li>
+          <li class="feature-item">
+            <span class="feature-index" aria-hidden="true">02</span>
+            <div>
+              <h3>Desinstalación completa</h3>
+              <p><code>wrench self uninstall</code> elimina el binario, su directorio de instalación (solo si lo creó Wrench), las entradas del <code>PATH</code>, paquetes, entornos, recetas, estado, datos y caché.</p>
+            </div>
+          </li>
+          <li class="feature-item">
+            <span class="feature-index" aria-hidden="true">03</span>
+            <div>
+              <h3>Cuatro ecosistemas, un solo comando</h3>
+              <p>APT en Debian y Ubuntu, pacman en Arch Linux, Homebrew en macOS y Linux, y Chocolatey en Windows. Solo se aceptan canales estables: nada de beta, rc, nightly ni testing.</p>
+            </div>
+          </li>
+          <li class="feature-item">
+            <span class="feature-index" aria-hidden="true">04</span>
+            <div>
+              <h3>Compatibilidad entre sistemas</h3>
+              <p>Cuando el gestor no es nativo del host, Wrench usa WSL, contenedores Docker o Podman, Wine, Proton/umu, WSM, WSML, LSM o Darling. <code>wrench runtimes</code> te dice qué capas tienes disponibles.</p>
+            </div>
+          </li>
+          <li class="feature-item">
+            <span class="feature-index" aria-hidden="true">05</span>
+            <div>
+              <h3>pnpm o nada</h3>
+              <p><code>npm</code>, <code>npx</code>, <code>yarn</code> y <code>bun</code> quedan rechazados por la validación del registry, incluso si aparecen dentro de argumentos. Los comandos se ejecutan con listas de argumentos, sin <code>eval</code> ni shell intermedio.</p>
+            </div>
+          </li>
+          <li class="feature-item">
+            <span class="feature-index" aria-hidden="true">06</span>
+            <div>
+              <h3>Tú decides cuánto borrar</h3>
+              <p>Al desinstalar un paquete eliges entre quitar solo ese paquete o todo su entorno de paquetes. Antes de confirmar ves qué otros paquetes dependen de él y las dependencias del host solo se limpian si el entorno queda vacío.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="recetas" aria-labelledby="recipes-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Registry embebido</p>
+            <h2 id="recipes-title">Cinco recetas auditadas, listas para instalar.</h2>
+          </div>
+          <p class="section-lead">Las recetas viven dentro del binario, se validan contra un esquema y pasan un preflight selectivo: Wrench solo instala lo que falte en tu máquina.</p>
+        </div>
+
+        <div class="recipe-grid">
+          <article class="recipe-card recipe-card--featured">
+            <div class="recipe-head">
+              <div>
+                <h3>Nostalgia UI Ecosystem</h3>
+                <p class="recipe-kind">Sistema de diseño · <code>Lott-Campuzano/nostalgia-ui</code></p>
+              </div>
+              <span class="recipe-tag">React | Vanilla</span>
+            </div>
+            <p>Núcleo y paquetes de Nostalgia UI con 30 presets, Fractal, Bokeh, Pigmento, Serifa, motor de animaciones Audaz y Nostalgia Tailwind Engine. Elige el stack con <code>--stack react</code> o <code>--stack vanilla</code>.</p>
+            <ul class="recipe-reqs">
+              <li>Node ≥ 20</li>
+              <li>pnpm obligatorio</li>
+              <li>Preflight selectivo</li>
+            </ul>
+          </article>
+
+          <article class="recipe-card">
+            <div class="recipe-head">
+              <div>
+                <h3>Behemoth</h3>
+                <p class="recipe-kind">QA y E2E · <code>Lott-Campuzano/behemoth</code></p>
+              </div>
+              <span class="recipe-tag">QA suite</span>
+            </div>
+            <p>Pruebas Playwright/E2E, contraste WCAG/APCA, 13 dominios ISO 25010/27001, escáner anti-malware y benchmark multimedia.</p>
+            <ul class="recipe-reqs">
+              <li>Node ≥ 22</li>
+              <li>pnpm obligatorio</li>
+              <li>Playwright/Chromium</li>
+              <li>ffmpeg opcional</li>
+            </ul>
+          </article>
+
+          <article class="recipe-card">
+            <div class="recipe-head">
+              <div>
+                <h3>mini-cloud</h3>
+                <p class="recipe-kind">Aplicación web · <code>Lott-Campuzano/mini-cloud</code></p>
+              </div>
+              <span class="recipe-tag">Web app</span>
+            </div>
+            <p>Nube privada minimalista con intercambio P2P WebRTC, almacenamiento content-addressed SHA-256 y SQLite sin configuración.</p>
+            <ul class="recipe-reqs">
+              <li>PHP ≥ 8.1</li>
+              <li>Extensión pdo_sqlite</li>
+              <li>pdo_mysql opcional</li>
+            </ul>
+          </article>
+
+          <article class="recipe-card">
+            <div class="recipe-head">
+              <div>
+                <h3>OpenMAX</h3>
+                <p class="recipe-kind">Dispositivos Max for Live · <code>Lott-Campuzano/OpenMAX</code></p>
+              </div>
+              <span class="recipe-tag">Audio</span>
+            </div>
+            <p>Nueve dispositivos Max for Live de código abierto generados con Python + py2max y motor OpenCV.</p>
+            <ul class="recipe-reqs">
+              <li>Python 3</li>
+              <li>opencv-python y numpy</li>
+              <li>Ableton Live 10–12</li>
+            </ul>
+          </article>
+
+          <article class="recipe-card">
+            <div class="recipe-head">
+              <div>
+                <h3>OC-1 Studio</h3>
+                <p class="recipe-kind">Estudio de música TUI · <code>Lott-Campuzano/oc1-studio</code></p>
+              </div>
+              <span class="recipe-tag">CLI/TUI</span>
+            </div>
+            <p>Secuenciador de 16 pasos, sintetizador local, Strudel, puente con Ableton Live vía Max for Live e integración git.</p>
+            <ul class="recipe-reqs">
+              <li>Python ≥ 3.10</li>
+              <li>textual ≥ 1.0</li>
+              <li>Reproductor de audio</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="callout installer-note">
+          <p><strong>Recetas propias:</strong> el registry embebido se puede sobrescribir con <code>WRENCH_REGISTRY_DIR</code>. Todas las recetas, embebidas o externas, se validan contra <code>registry/schema.json</code> antes de ejecutarse.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="instalar" aria-labelledby="install-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Instalación</p>
+            <h2 id="install-title">Descarga, ejecuta y listo.</h2>
+          </div>
+          <p class="section-lead">Cada instalador lleva Wrench dentro: no descarga dependencias durante la instalación, no necesita permisos de administrador y no se copia ni se registra en tu sistema.</p>
+        </div>
+
+        <div class="install-grid">
+          <article class="platform-card">
+            <div class="platform-head">
+              <h3>Windows</h3>
+              <span class="platform-tag">x86_64 · EXE</span>
+            </div>
+            <p class="platform-desc">Doble clic y listo. Instala en <code>%LOCALAPPDATA%\Programs\wrench\wrench.exe</code> y añade ese directorio al <code>PATH</code> del usuario.</p>
+            <a class="asset-link" href="https://github.com/Lott-Campuzano/wrench/releases/latest/download/wrench-installer-windows-x86_64.exe">wrench-installer-windows-x86_64.exe</a>
+            <div class="code-frame">
+              <div class="code-frame-head">
+                <span class="code-frame-label">PowerShell</span>
+                <button class="copy-btn" type="button" data-copy-target="cmd-windows" aria-label="Copiar comando de instalación para Windows">Copiar</button>
+              </div>
+              <pre><code id="cmd-windows">.\wrench-installer-windows-x86_64.exe</code></pre>
+            </div>
+          </article>
+
+          <article class="platform-card">
+            <div class="platform-head">
+              <h3>Linux</h3>
+              <span class="platform-tag">x86_64 · ELF</span>
+            </div>
+            <p class="platform-desc">Instala en <code>~/.local/bin/wrench</code> y añade un bloque marcado al <code>PATH</code> de tu shell que la desinstalación elimina.</p>
+            <a class="asset-link" href="https://github.com/Lott-Campuzano/wrench/releases/latest/download/wrench-installer-linux-x86_64">wrench-installer-linux-x86_64</a>
+            <div class="code-frame">
+              <div class="code-frame-head">
+                <span class="code-frame-label">Shell</span>
+                <button class="copy-btn" type="button" data-copy-target="cmd-linux" aria-label="Copiar comandos de instalación para Linux">Copiar</button>
+              </div>
+              <pre><code id="cmd-linux">curl -fL -O https://github.com/Lott-Campuzano/wrench/releases/latest/download/wrench-installer-linux-x86_64
+chmod +x wrench-installer-linux-x86_64
+./wrench-installer-linux-x86_64</code></pre>
+            </div>
+          </article>
+
+          <article class="platform-card">
+            <div class="platform-head">
+              <h3>macOS Apple silicon</h3>
+              <span class="platform-tag">aarch64 · ARM64</span>
+            </div>
+            <p class="platform-desc">Para Mac con chip M1, M2, M3 o M4. Instala en <code>~/.local/bin/wrench</code> y actualiza el <code>PATH</code> de tu shell.</p>
+            <a class="asset-link" href="https://github.com/Lott-Campuzano/wrench/releases/latest/download/wrench-installer-macos-aarch64">wrench-installer-macos-aarch64</a>
+            <div class="code-frame">
+              <div class="code-frame-head">
+                <span class="code-frame-label">Shell</span>
+                <button class="copy-btn" type="button" data-copy-target="cmd-mac-arm" aria-label="Copiar comandos de instalación para macOS Apple silicon">Copiar</button>
+              </div>
+              <pre><code id="cmd-mac-arm">curl -fL -O https://github.com/Lott-Campuzano/wrench/releases/latest/download/wrench-installer-macos-aarch64
+xattr -d com.apple.quarantine ./wrench-installer-macos-aarch64 2&gt;/dev/null || true
+chmod +x wrench-installer-macos-aarch64
+./wrench-installer-macos-aarch64</code></pre>
+            </div>
+          </article>
+
+          <article class="platform-card">
+            <div class="platform-head">
+              <h3>macOS Intel</h3>
+              <span class="platform-tag">x86_64 · Intel</span>
+            </div>
+            <p class="platform-desc">Para Mac con procesador Intel. Mismo destino y mismo bloque de <code>PATH</code> que en Apple silicon.</p>
+            <a class="asset-link" href="https://github.com/Lott-Campuzano/wrench/releases/latest/download/wrench-installer-macos-x86_64">wrench-installer-macos-x86_64</a>
+            <div class="code-frame">
+              <div class="code-frame-head">
+                <span class="code-frame-label">Shell</span>
+                <button class="copy-btn" type="button" data-copy-target="cmd-mac-intel" aria-label="Copiar comandos de instalación para macOS Intel">Copiar</button>
+              </div>
+              <pre><code id="cmd-mac-intel">curl -fL -O https://github.com/Lott-Campuzano/wrench/releases/latest/download/wrench-installer-macos-x86_64
+xattr -d com.apple.quarantine ./wrench-installer-macos-x86_64 2&gt;/dev/null || true
+chmod +x wrench-installer-macos-x86_64
+./wrench-installer-macos-x86_64</code></pre>
+            </div>
+          </article>
+        </div>
+
+        <div class="callout installer-note">
+          <p><strong>¿Ya lo tienes instalado?</strong> Para borrarlo todo sin dejar rastro ejecuta <code>wrench self uninstall</code>. Pide confirmación en una terminal interactiva; con <code>--yes</code> no pregunta y con <code>--dry-run</code> solo muestra el plan. El archivo del instalador que descargaste puedes borrarlo tú: Wrench no lo copia ni lo registra.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="docs" aria-labelledby="docs-title">
+      <div class="container">
+        <div class="docs-layout">
+          <aside class="docs-toc" aria-label="Índice de la documentación">
+            <p class="toc-title">Documentación</p>
+            <ul>
+              <li><a href="#docs-inicio">Primeros pasos</a></li>
+              <li><a href="#docs-instalar">Instalador y opciones</a></li>
+              <li><a href="#docs-recetas">Recetas y stacks</a></li>
+              <li><a href="#docs-paquetes">Paquetes y backends</a></li>
+              <li><a href="#docs-desinstalar">Desinstalación</a></li>
+              <li><a href="#docs-comandos">Chuleta de comandos</a></li>
+              <li><a href="#docs-entorno">Variables de entorno</a></li>
+              <li><a href="#docs-seguridad">Seguridad</a></li>
+            </ul>
+          </aside>
+
+          <div class="docs-content">
+            <div class="doc-intro">
+              <p class="eyebrow">Manual de bolsillo</p>
+              <h2 id="docs-title">Todo lo que necesitas para usar Wrench.</h2>
+              <p class="lead">Referencia rápida de comandos, recetas, backends y variables de entorno. La guía completa y el código fuente viven en <a href="https://github.com/Lott-Campuzano/wrench">GitHub</a>.</p>
+            </div>
+
+            <section class="doc-section" id="docs-inicio" aria-labelledby="docs-inicio-title">
+              <h3 id="docs-inicio-title">Primeros pasos</h3>
+              <p>Wrench mantiene su propia numeración de versiones, independiente de cualquier otro proyecto. El flag global <code>--json</code> produce salida legible por máquinas en los subcomandos que lo admiten.</p>
+              <div class="code-frame">
+                <div class="code-frame-head">
+                  <span class="code-frame-label">Terminal</span>
+                  <button class="copy-btn" type="button" data-copy-target="cmd-inicio" aria-label="Copiar comandos de primeros pasos">Copiar</button>
+                </div>
+                <pre><code id="cmd-inicio">wrench --version
+wrench list --json
+wrench doctor
+wrench sources
+wrench runtimes</code></pre>
+              </div>
+              <p><code>wrench list</code> muestra las recetas auditadas. <code>wrench doctor</code> diagnostica runtimes, herramientas, validez del registry y capas de compatibilidad. <code>wrench sources</code> y <code>wrench runtimes</code> resumen las fuentes soportadas y lo que hay disponible en el host.</p>
+            </section>
+
+            <section class="doc-section" id="docs-instalar" aria-labelledby="docs-instalar-title">
+              <h3 id="docs-instalar-title">Instalador y opciones</h3>
+              <p>El instalador ejecutable lleva el binario de Wrench embebido, lo instala sin descargar nada de la red y comprueba <code>wrench --version</code> y <code>wrench list --json</code> antes de dar la instalación por buena. Los releases publican además <code>SHA256SUMS</code>.</p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Sistema</th>
+                      <th scope="col">Instalador ejecutable</th>
+                      <th scope="col">Binario directo</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Windows x86_64</strong></td>
+                      <td><code>wrench-installer-windows-x86_64.exe</code></td>
+                      <td><code>wrench-windows-x86_64.exe</code></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Linux x86_64</strong></td>
+                      <td><code>wrench-installer-linux-x86_64</code></td>
+                      <td><code>wrench-linux-x86_64</code></td>
+                    </tr>
+                    <tr>
+                      <td><strong>macOS Intel</strong></td>
+                      <td><code>wrench-installer-macos-x86_64</code></td>
+                      <td><code>wrench-macos-x86_64</code></td>
+                    </tr>
+                    <tr>
+                      <td><strong>macOS Apple silicon</strong></td>
+                      <td><code>wrench-installer-macos-aarch64</code></td>
+                      <td><code>wrench-macos-aarch64</code></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Opción</th>
+                      <th scope="col">Efecto</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>--install-dir DIR</code> / <code>--dir DIR</code></td>
+                      <td>Directorio de instalación. Por defecto <code>%LOCALAPPDATA%\Programs\wrench</code> en Windows y <code>~/.local/bin</code> en Linux y macOS.</td>
+                    </tr>
+                    <tr>
+                      <td><code>--dry-run</code></td>
+                      <td>Muestra el plan sin copiar archivos ni modificar el <code>PATH</code>.</td>
+                    </tr>
+                    <tr>
+                      <td><code>--json</code></td>
+                      <td>Emite el resultado en JSON.</td>
+                    </tr>
+                    <tr>
+                      <td><code>--no-pause</code></td>
+                      <td>No espera Enter al abrirse sin argumentos (para automatización).</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>También puedes fijar el directorio con la variable <code>WRENCH_INSTALL_DIR</code>; <code>--install-dir</code> tiene prioridad. Al abrirse sin argumentos, el instalador se pausa para que puedas leer el resultado.</p>
+            </section>
+
+            <section class="doc-section" id="docs-recetas" aria-labelledby="docs-recetas-title">
+              <h3 id="docs-recetas-title">Recetas y stacks</h3>
+              <p>Las recetas se validan contra <code>registry/schema.json</code>, se embeben en el binario y se pueden sobrescribir con <code>WRENCH_REGISTRY_DIR</code>. <code>wrench install &lt;target&gt;</code> usa la receta cuando existe y no se pasan flags de paquete; si no, se comporta como <code>wrench pkg install</code>.</p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Receta</th>
+                      <th scope="col">Repositorio auditado</th>
+                      <th scope="col">Rama</th>
+                      <th scope="col">Requisitos clave</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>nostalgia</code></td>
+                      <td>Lott-Campuzano/nostalgia-ui</td>
+                      <td><code>main</code></td>
+                      <td>Node ≥ 20, pnpm obligatorio</td>
+                    </tr>
+                    <tr>
+                      <td><code>behemoth</code></td>
+                      <td>Lott-Campuzano/behemoth</td>
+                      <td><code>main</code></td>
+                      <td>Node ≥ 22, pnpm obligatorio, Playwright/Chromium, ffmpeg opcional</td>
+                    </tr>
+                    <tr>
+                      <td><code>mini-cloud</code></td>
+                      <td>Lott-Campuzano/mini-cloud</td>
+                      <td><code>main</code></td>
+                      <td>PHP ≥ 8.1 + pdo_sqlite; pdo_mysql opcional</td>
+                    </tr>
+                    <tr>
+                      <td><code>openmax</code></td>
+                      <td>Lott-Campuzano/OpenMAX</td>
+                      <td><code>master</code></td>
+                      <td>Python 3, opencv-python, numpy, Ableton Live 10–12</td>
+                    </tr>
+                    <tr>
+                      <td><code>oc-1-studio</code></td>
+                      <td>Lott-Campuzano/oc1-studio</td>
+                      <td><code>main</code></td>
+                      <td>Python ≥ 3.10, textual ≥ 1.0, reproductor de audio</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <h4>Selector React o Vanilla para <code>nostalgia</code></h4>
+              <p>Al instalar <code>nostalgia</code>, Wrench pregunta o acepta <code>--stack react</code> o <code>--stack vanilla</code>:</p>
+              <ul>
+                <li><strong>react:</strong> activa el núcleo, <code>packages/react-nostalgia</code>, el motor de animaciones Audaz basado en Framer Motion/Motion y Nostalgia Tailwind Engine basado en Tailwind CSS, sin instalar <code>tailwindcss</code> ni <code>framer-motion</code> externos.</li>
+                <li><strong>vanilla:</strong> activa el núcleo, <code>packages/nostalgia-css</code>, Audaz en CSS <code>linear()</code> y el runtime JIT de Nostalgia Tailwind Engine en JavaScript vanilla, sin React ni dependencias externas.</li>
+              </ul>
+              <div class="code-frame">
+                <div class="code-frame-head">
+                  <span class="code-frame-label">Terminal</span>
+                  <button class="copy-btn" type="button" data-copy-target="cmd-recetas" aria-label="Copiar comandos de recetas">Copiar</button>
+                </div>
+                <pre><code id="cmd-recetas">wrench install nostalgia --stack react --dir ./mi-proyecto
+wrench install nostalgia --stack vanilla --dry-run
+wrench install behemoth --dry-run
+wrench install mini-cloud --dry-run
+wrench install openmax --dry-run
+wrench install oc-1-studio --dry-run</code></pre>
+              </div>
+            </section>
+
+            <section class="doc-section" id="docs-paquetes" aria-labelledby="docs-paquetes-title">
+              <h3 id="docs-paquetes-title">Paquetes, canales estables y backends</h3>
+              <p>Solo se aceptan canales estables: se descartan suites o repositorios <code>unstable</code>, <code>testing</code>, <code>sid</code>, <code>staging</code>, <code>alpha</code>, <code>beta</code>, <code>rc</code>, <code>preview</code> o <code>nightly</code>, y también versiones prerelease como <code>1.2.3-beta</code>, <code>2.0rc1</code> o <code>v1preview3</code>.</p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Fuente</th>
+                      <th scope="col">Gestor / formato</th>
+                      <th scope="col">Origen</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>apt</code></td>
+                      <td><code>apt-get</code> / <code>apt-cache</code> (<code>.deb</code>, formato <code>system</code>)</td>
+                      <td>Debian / Ubuntu Linux</td>
+                    </tr>
+                    <tr>
+                      <td><code>pacman</code></td>
+                      <td><code>pacman</code> (formato <code>system</code>)</td>
+                      <td>Arch Linux</td>
+                    </tr>
+                    <tr>
+                      <td><code>brew</code></td>
+                      <td><code>brew</code> (fórmulas <code>formula</code> y casks <code>cask</code>)</td>
+                      <td>macOS / Linuxbrew</td>
+                    </tr>
+                    <tr>
+                      <td><code>choco</code></td>
+                      <td><code>choco</code> (<code>.nupkg</code> con instaladores Windows)</td>
+                      <td>Windows</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <h4>Matriz de resolución automática (<code>--backend auto</code>)</h4>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Fuente / formato</th>
+                      <th scope="col">Windows</th>
+                      <th scope="col">Linux</th>
+                      <th scope="col">macOS</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>apt</code></td>
+                      <td>WSL (Debian/Ubuntu) → contenedor</td>
+                      <td><strong>Native</strong> (APT) → contenedor</td>
+                      <td>Contenedor (Docker/Podman)</td>
+                    </tr>
+                    <tr>
+                      <td><code>pacman</code></td>
+                      <td>WSL (distro Arch) → contenedor</td>
+                      <td><strong>Native</strong> (pacman) → contenedor</td>
+                      <td>Contenedor (Docker/Podman)</td>
+                    </tr>
+                    <tr>
+                      <td><code>brew</code> fórmula</td>
+                      <td>WSL (Linuxbrew)</td>
+                      <td><strong>Native</strong> (Linuxbrew)</td>
+                      <td><strong>Native</strong> (Homebrew)</td>
+                    </tr>
+                    <tr>
+                      <td><code>brew</code> cask</td>
+                      <td><strong>WSM</strong> (<code>mxhm11cr/WSM</code>)</td>
+                      <td><strong>WSML</strong> → LSM → Darling</td>
+                      <td><strong>Native</strong> (Homebrew)</td>
+                    </tr>
+                    <tr>
+                      <td><code>choco</code></td>
+                      <td><strong>Native</strong> (Chocolatey)</td>
+                      <td>Wine (auto-aprovisionado vía APT/pacman) → Proton</td>
+                      <td>Wine (auto-aprovisionado vía Homebrew) → Proton</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Los contenedores usan Docker o Podman y mantienen un contenedor persistente por fuente (<code>wrench-&lt;fuente&gt;-stable</code>). Wine extrae el instalador del <code>.nupkg</code> de Chocolatey y lo ejecuta en un prefijo propio de Wrench; si falta Wine y hay APT, pacman o Homebrew, Wrench lo instala como dependencia del host y la registra para poder eliminarla después. Proton/umu se usa con <code>--backend proton</code> o <code>WRENCH_PROTON_BIN</code>.</p>
+              <ul>
+                <li><strong>WSL:</strong> elige Debian/Ubuntu para APT, Arch para pacman o Linuxbrew para fórmulas. Se puede forzar con <code>WRENCH_WSL_DISTRO</code> o <code>--backend wsl</code>.</li>
+                <li><strong>WSM</strong> (<code>mxhm11cr/WSM</code>): capa macOS en Windows; ejecuta <code>wsm.exe &lt;artefacto&gt;</code>.</li>
+                <li><strong>WSML</strong> (<code>akitaonrails/WSM-Linux</code>), <strong>LSM</strong> (<code>janoschbl/LSM</code>) y <strong>Darling</strong> (<code>darlinghq/darling</code>): capas macOS en Linux.</li>
+              </ul>
+            </section>
+
+            <section class="doc-section" id="docs-desinstalar" aria-labelledby="docs-desinstalar-title">
+              <h3 id="docs-desinstalar-title">Desinstalación: paquete, entorno o Wrench completo</h3>
+              <p>Cada paquete instalado se registra con su entorno: <code>native:&lt;host&gt;</code>, <code>wsl:&lt;distro&gt;</code>, <code>container:wrench-&lt;fuente&gt;-stable</code>, <code>wine:&lt;prefijo&gt;</code>, <code>proton:&lt;prefijo&gt;</code>, <code>wsm:library</code>, <code>wsml:runtime</code>, <code>lsm:runtime</code> o <code>darling:runtime</code>. Varios paquetes que comparten entorno forman un entorno de paquetes.</p>
+              <ol>
+                <li>En una terminal interactiva, Wrench lista los paquetes y pregunta si quieres quitar <strong>solo el paquete</strong> o <strong>todo el entorno de paquetes</strong>.</li>
+                <li>Sin TTY o con <code>--json</code> se elimina solo el paquete por defecto; usa <code>--environment</code> para el entorno completo o <code>--package-only</code> de forma explícita.</li>
+                <li>Antes de confirmar muestra qué otros paquetes dependen del paquete o comparten su entorno, indicando el motivo (<code>comparte-entorno</code> o <code>dependencia-explicita</code>).</li>
+                <li>Al eliminar todo el entorno con dependientes se exige <code>--force</code> en modo no interactivo o confirmación explícita en TTY.</li>
+                <li>El entorno físico (prefijo Wine/Proton, contenedor, biblioteca WSM, etc.) y las dependencias del host solo se limpian cuando el entorno queda vacío; si quedan paquetes, se conservan y se indica con una nota.</li>
+              </ol>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Flag</th>
+                      <th scope="col">Efecto</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>--package-only</code></td>
+                      <td>Elimina solo el paquete indicado y conserva el entorno compartido.</td>
+                    </tr>
+                    <tr>
+                      <td><code>--environment</code></td>
+                      <td>Elimina el paquete y todo el entorno de paquetes y dependencias creado por Wrench.</td>
+                    </tr>
+                    <tr>
+                      <td><code>--force</code></td>
+                      <td>Permite eliminar dependientes al usar <code>--environment</code> sin confirmación interactiva.</td>
+                    </tr>
+                    <tr>
+                      <td><code>--dry-run</code></td>
+                      <td>Muestra el plan sin ejecutar ni modificar el estado.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Las recetas también se desinstalan con <code>wrench remove &lt;receta&gt;</code>, que solo borra los directorios creados por Wrench. Para eliminar Wrench al completo:</p>
+              <div class="code-frame">
+                <div class="code-frame-head">
+                  <span class="code-frame-label">Terminal</span>
+                  <button class="copy-btn" type="button" data-copy-target="cmd-self-uninstall" aria-label="Copiar comandos de desinstalación completa">Copiar</button>
+                </div>
+                <pre><code id="cmd-self-uninstall">wrench self uninstall            # pide confirmación en terminal interactiva
+wrench self uninstall --yes      # sin confirmación (obligatorio con --json)
+wrench self uninstall --dry-run  # muestra el plan sin modificar nada
+wrench --json self uninstall --yes</code></pre>
+              </div>
+              <p>La desinstalación completa elimina el binario, el directorio de instalación solo si lo creó Wrench (nunca un <code>~/.local/bin</code> compartido), las entradas del <code>PATH</code>, los paquetes y entornos registrados, los directorios creados por recetas, el estado, los datos y la caché. En Windows, el ejecutable en uso se elimina automáticamente al terminar el proceso.</p>
+            </section>
+
+            <section class="doc-section" id="docs-comandos" aria-labelledby="docs-comandos-title">
+              <h3 id="docs-comandos-title">Chuleta de comandos</h3>
+              <div class="code-frame">
+                <div class="code-frame-head">
+                  <span class="code-frame-label">Referencia rápida</span>
+                  <button class="copy-btn" type="button" data-copy-target="cmd-cheatsheet" aria-label="Copiar chuleta de comandos">Copiar</button>
+                </div>
+                <pre><code id="cmd-cheatsheet"># Recetas y diagnóstico
+wrench list [--json]
+wrench doctor [--json]
+wrench sources [--json]
+wrench runtimes [--json]
+
+# Instalar una receta
+wrench install nostalgia --stack react [--dir ./mi-proyecto] [--dry-run] [--json]
+wrench install nostalgia --stack vanilla [--dry-run]
+wrench install behemoth [--dry-run]
+
+# Paquetes
+wrench pkg search git --source apt,choco [--limit 10] [--json]
+wrench pkg info jq --source brew [--json]
+wrench pkg install git --source apt [--version X] [--backend native|wsl|container] [--dry-run] [--json]
+wrench pkg install 7zip --source choco --backend wine --silent [--dry-run]
+wrench pkg install firefox --source brew [--backend wsm|wsm-linux|lsm|darling] [--dry-run]
+wrench pkg list [--json]
+wrench pkg update [--source apt,choco] [--backend ...] [--dry-run] [--json]
+wrench pkg exec apt --backend wsl -- apt-cache policy git
+
+# Desinstalar paquetes o recetas
+wrench remove &lt;paquete-o-receta&gt;
+wrench pkg remove &lt;paquete&gt; [--source ...] [--package-only | --environment] [--force] [--dry-run] [--json]
+wrench uninstall &lt;paquete-o-receta&gt;
+
+# Desinstalar Wrench por completo
+wrench self uninstall [--yes] [--dry-run] [--json]</code></pre>
+              </div>
+              <p>El flag global <code>--json</code> puede ir antes o después del subcomando. En <code>wrench install</code> y <code>wrench pkg install</code>, la opción <code>--version</code> se refiere a la versión del paquete que quieres instalar, no a la versión de Wrench.</p>
+            </section>
+
+            <section class="doc-section" id="docs-entorno" aria-labelledby="docs-entorno-title">
+              <h3 id="docs-entorno-title">Variables de entorno</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Variable</th>
+                      <th scope="col">Uso</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>WRENCH_INSTALL_DIR</code></td>
+                      <td>Directorio de instalación del instalador ejecutable (<code>--install-dir</code> tiene prioridad).</td>
+                    </tr>
+                    <tr>
+                      <td><code>WRENCH_STATE_FILE</code></td>
+                      <td>Ruta alternativa del estado (<code>state.json</code>).</td>
+                    </tr>
+                    <tr>
+                      <td><code>WRENCH_REGISTRY_DIR</code></td>
+                      <td>Directorio de registry alternativo al embebido.</td>
+                    </tr>
+                    <tr>
+                      <td><code>WRENCH_DATA_DIR</code></td>
+                      <td>Raíz de datos: estado, manifiesto de instalación y prefijos Wine/Proton. Por defecto, datos del sistema / <code>wrench</code>.</td>
+                    </tr>
+                    <tr>
+                      <td><code>WRENCH_CACHE_DIR</code></td>
+                      <td>Raíz de caché: descargas y Chocolatey. Por defecto, caché del sistema / <code>wrench</code>.</td>
+                    </tr>
+                    <tr>
+                      <td><code>WRENCH_WSL_DISTRO</code></td>
+                      <td>Fuerza la distro WSL usada por el backend WSL.</td>
+                    </tr>
+                    <tr>
+                      <td><code>WRENCH_CONTAINER_RUNTIME</code></td>
+                      <td>Fuerza el runtime de contenedores: <code>docker</code> o <code>podman</code>.</td>
+                    </tr>
+                    <tr>
+                      <td><code>WRENCH_WINE_BIN</code> / <code>WRENCH_WINEBOOT_BIN</code></td>
+                      <td>Binarios de Wine y wineboot.</td>
+                    </tr>
+                    <tr>
+                      <td><code>WRENCH_PROTON_BIN</code></td>
+                      <td>Binario de Proton o <code>umu-run</code>.</td>
+                    </tr>
+                    <tr>
+                      <td><code>WRENCH_WSM_BIN</code> / <code>WRENCH_WSM_CMD</code></td>
+                      <td>Binario o plantilla de comando de WSM (<code>mxhm11cr/WSM</code>).</td>
+                    </tr>
+                    <tr>
+                      <td><code>WRENCH_WSML_BIN</code> / <code>WRENCH_LSM_BIN</code> / <code>WRENCH_DARLING_BIN</code></td>
+                      <td>Binarios de WSML, LSM y Darling.</td>
+                    </tr>
+                    <tr>
+                      <td><code>WRENCH_SUDO</code></td>
+                      <td>Comando de elevación: por defecto <code>sudo</code>, <code>doas</code> o <code>pkexec</code>.</td>
+                    </tr>
+                    <tr>
+                      <td><code>WINEPREFIX</code> / <code>STEAM_COMPAT_DATA_PATH</code></td>
+                      <td>Prefijos Wine o Proton personalizados.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>El estado se guarda en <code>WRENCH_STATE_FILE</code> o en <code>&lt;raíz de datos&gt;/state.json</code> e incluye <code>packages</code>, <code>environments</code> y <code>recipes</code>. El manifiesto de instalación (<code>install.json</code>) registra el binario, las entradas del <code>PATH</code> modificadas y si Wrench creó el directorio de instalación.</p>
+            </section>
+
+            <section class="doc-section" id="docs-seguridad" aria-labelledby="docs-seguridad-title">
+              <h3 id="docs-seguridad-title">Seguridad y pruebas</h3>
+              <ul>
+                <li>Los comandos se ejecutan mediante listas de argumentos con <code>Command::new</code>, sin <code>eval()</code> ni interpolación en un shell.</li>
+                <li><strong>Solo se permite <code>pnpm</code></strong> como gestor de paquetes JavaScript: las recetas que invoquen <code>npm</code>, <code>npx</code>, <code>yarn</code>, <code>bun</code>, <code>yarnpkg</code> o <code>bunx</code> como comando, en argumentos o como requisito se rechazan en la validación del registry.</li>
+                <li>Las recetas se validan contra <code>registry/schema.json</code> y las embebidas se auditan en cada <code>doctor</code>.</li>
+                <li>Los artefactos de Chocolatey se descargan por HTTPS y se extraen con validación de rutas; los canales inestables y las versiones prerelease se filtran al buscar y al instalar.</li>
+                <li>HTTPS usa <strong>rustls</strong>, sin dependencia de OpenSSL en tiempo de ejecución.</li>
+                <li>El instalador ejecutable embebe el binario, lo verifica antes de confirmar la instalación y los releases publican <code>SHA256SUMS</code>.</li>
+                <li>La suite de pruebas cubre validación de recetas, rechazo de npm/yarn/bun, filtros de canal estable, matriz de backends, desinstalación por paquete o entorno, limpieza de <code>PATH</code> y autodesinstalación. La CI la ejecuta en Ubuntu, macOS y Windows.</li>
+              </ul>
+              <p>Desarrollo local: necesitas Rust estable; no hace falta OpenSSL ni <code>libssl-dev</code>. Ejecuta <code>cargo test --locked</code>, <code>cargo build --release --locked --bin wrench</code> o <code>cargo run -- doctor</code>. Las instrucciones para compilar el instalador con el binario embebido están en el <a href="https://github.com/Lott-Campuzano/wrench#desarrollo-y-pruebas">README</a>.</p>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="brand-mark" aria-hidden="true">W</span>
+          <div>
+            <p class="footer-title">wrench</p>
+            <p class="footer-note">Instalador ejecutable y gestor de paquetes multi-ecosistema para Windows, Linux y macOS. Escrito en Rust por Lott Campuzano.</p>
+          </div>
+        </div>
+        <ul class="footer-links" aria-label="Enlaces del proyecto">
+          <li><a href="https://github.com/Lott-Campuzano/wrench">GitHub</a></li>
+          <li><a href="https://github.com/Lott-Campuzano/wrench/releases">Releases</a></li>
+          <li><a href="https://github.com/Lott-Campuzano/wrench/blob/main/README.md">README</a></li>
+          <li><a href="https://github.com/Lott-Campuzano/wrench/blob/main/LICENSE">Licencia MIT</a></li>
+          <li><a href="https://github.com/Lott-Campuzano/wrench/issues">Issues</a></li>
+        </ul>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Lott Campuzano · MIT</p>
+        <p>v0.1.2 · Documentación en español</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
