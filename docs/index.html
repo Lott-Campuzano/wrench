@@ -5,8 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wrench: instalador ejecutable y gestor de paquetes para Windows, Linux y macOS</title>
   <meta name="description" content="Wrench instala paquetes estables de APT, pacman, Homebrew y Chocolatey en Windows, Linux y macOS. Instalador ejecutable, cinco recetas auditadas y desinstalación completa con wrench self uninstall.">
-  <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#123c9b">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#1e1e2e" id="theme-color">
+  <script>
+    try {
+      var t = localStorage.getItem("wrench:theme");
+      document.documentElement.dataset.theme = (t === "latte" || t === "mocha") ? t : "mocha";
+    } catch (e) {
+      document.documentElement.dataset.theme = "mocha";
+    }
+  </script>
   <meta property="og:type" content="website">
   <meta property="og:title" content="Wrench: instalador ejecutable y gestor de paquetes">
   <meta property="og:description" content="Paquetes estables de APT, pacman, Homebrew y Chocolatey en Windows, Linux y macOS. Un binario en Rust que también se desinstala sin dejar rastro.">
@@ -14,35 +22,56 @@
   <meta name="twitter:card" content="summary">
   <link rel="canonical" href="https://lott-campuzano.github.io/wrench/">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
-  <link rel="preload" href="./assets/fonts/barlow-condensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="./assets/fonts/ibm-plex-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/Klaxon-Crunchy.otf" as="font" type="font/otf" crossorigin>
+  <link rel="preload" href="./assets/fonts/MedodicaRegular.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="./styles.css">
   <script src="./app.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
 
-  <header class="topbar">
-    <div class="frame topbar__inner">
-      <a class="brand" href="#inicio" aria-label="Wrench, volver al inicio">
-        <img src="./icon.svg" alt="" width="30" height="30" style="display:block;object-fit:contain;flex-shrink:0">
-        <span>wrench</span>
-      </a>
-      <nav class="topnav" aria-label="Navegación principal">
-        <a href="#instalar">Descargar</a>
-        <a href="#recetas">Recetas</a>
-        <a href="#desinstalar">Desinstalar</a>
-        <a href="#manual">Manual</a>
-        <a class="topnav__gh" href="https://github.com/Lott-Campuzano/wrench">GitHub <span aria-hidden="true">↗</span></a>
-      </nav>
+  <header class="waybar" aria-label="Barra superior Wayland">
+    <div class="waybar__inner">
+      <div class="waybar__left">
+        <a class="wb-module wb-brand" href="#inicio" aria-label="Wrench, volver al inicio">
+          <img src="./icon.svg" alt="" width="22" height="22">
+          <span>wrench</span>
+        </a>
+        <nav class="wb-workspaces" aria-label="Espacios de trabajo">
+          <a href="#inicio" data-ws="inicio" class="ws-pill is-active"><span class="ws-num">1</span>inicio</a>
+          <a href="#instalar" data-ws="instalar" class="ws-pill"><span class="ws-num">2</span>instalar</a>
+          <a href="#comandos" data-ws="comandos" class="ws-pill"><span class="ws-num">3</span>comandos</a>
+          <a href="#manual" data-ws="manual" class="ws-pill"><span class="ws-num">4</span>manual</a>
+          <a href="#desinstalar" data-ws="desinstalar" class="ws-pill"><span class="ws-num">5</span>quitar</a>
+        </nav>
+      </div>
+      <div class="waybar__right">
+        <span class="wb-module wb-meta" aria-hidden="true">wayland · rust</span>
+        <button id="theme-toggle" class="wb-module wb-btn" type="button" aria-pressed="false" aria-label="Cambiar entre Catppuccin Mocha y Latte" title="Cambiar paleta Catppuccin">
+          <span class="wb-dot" aria-hidden="true"></span>
+          <span id="theme-label">MOCHA</span>
+        </button>
+        <a class="wb-module wb-link" href="https://github.com/Lott-Campuzano/wrench" target="_blank" rel="noopener noreferrer">gh ↗</a>
+      </div>
     </div>
   </header>
 
   <main id="contenido">
     <section class="hero" id="inicio" aria-labelledby="hero-title">
       <div class="frame hero__grid">
-        <div class="hero__intro">
-          <h1 id="hero-title">Wrench</h1>
+        <div class="hero__intro tui-win">
+          <div class="tui-bar">
+            <span class="tui-bar__title">[ wrench@wayland :: ~ ]</span>
+            <span class="tui-bar__dots" aria-hidden="true">
+              <i class="d-green"></i><i class="d-yellow"></i><i class="d-red"></i>
+            </span>
+          </div>
+          <div class="tui-body">
+          <div class="hero__brand-row">
+            <img class="hero__icon" src="./icon.svg" alt="" width="56" height="56">
+            <h1 id="hero-title">Wrench</h1>
+          </div>
+          <p class="hero__prompt" aria-hidden="true"><span class="p-green">❯</span> wrench --mode=clean <span class="p-blue">--targets</span>=linux,macos,win</p>
           <p class="hero__claim">Instala paquetes estables en Windows, Linux y macOS. Y lo desinstala todo sin dejar rastro.</p>
           <p class="hero__body">Un binario en Rust para usar APT, pacman, Homebrew y Chocolatey, ejecutar cinco recetas auditadas y deshacer cada cambio. Sin scripts de instalación: el instalador es un ejecutable con Wrench dentro.</p>
           <ul class="hero__facts" aria-label="Datos del proyecto">
@@ -51,10 +80,24 @@
             <li>pnpm obligatorio</li>
             <li>Licencia MIT</li>
           </ul>
+          <div class="tui-preview" role="region" aria-label="Vista previa interactiva de terminal">
+            <div class="tui-preview__tabs" role="tablist" aria-label="Ejemplos de salida">
+              <button type="button" class="tui-tab is-active" data-preview="doctor" role="tab" aria-selected="true">doctor</button>
+              <button type="button" class="tui-tab" data-preview="list" role="tab" aria-selected="false">list</button>
+              <button type="button" class="tui-tab" data-preview="install" role="tab" aria-selected="false">install</button>
+              <button type="button" class="tui-tab" data-preview="uninstall" role="tab" aria-selected="false">uninstall</button>
+            </div>
+            <pre class="tui-preview__out" id="tui-preview-out"><code>$ wrench doctor
+[ok] registry: 5 recetas auditadas (schema.json)
+[ok] policy:   pnpm obligatorio (npm/yarn/bun bloqueados)
+[ok] tls:      rustls (sin dependencia OpenSSL)
+[ok] sources:  apt · pacman · brew · choco</code></pre>
+          </div>
+          </div>
         </div>
 
         <div class="ticket" id="instalar" aria-labelledby="ticket-title">
-          <div class="ticket__head">
+          <div class="ticket__head tui-bar">
             <h2 id="ticket-title">Orden de descarga</h2>
             <span class="ticket__code">WR-0.1.2</span>
           </div>

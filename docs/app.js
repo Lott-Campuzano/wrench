@@ -2,6 +2,7 @@
   "use strict";
 
   const RELEASE_BASE = "https://github.com/Lott-Campuzano/wrench/releases/latest/download/";
+  const THEME_KEY = "wrench:theme";
 
   const SYSTEMS = {
     windows: {
@@ -34,6 +35,73 @@ chmod +x wrench-installer-macos-x86_64
     },
   };
 
+  const PREVIEWS = {
+    doctor: `$ wrench doctor
+[ok] registry: 5 recetas auditadas (schema.json)
+[ok] policy:   pnpm obligatorio (npm/yarn/bun bloqueados)
+[ok] tls:      rustls (sin dependencia OpenSSL)
+[ok] sources:  apt · pacman · brew · choco`,
+    list: `$ wrench list
+nombre          descripcion                          estado
+-------------------------------------------------------------
+astro-base      Sitio estatico con Astro + pnpm      auditada
+react-vite      SPA React + Vite + pnpm              auditada
+rust-cli        Plantilla binaria en Rust            auditada
+python-uv       Entorno Python reproducible          auditada
+node-ts         Servicio TypeScript + pnpm           auditada`,
+    install: `$ wrench pkg install jq --source apt --dry-run
+plan:
+  backend: native (apt)
+  source:  apt / stable
+  target:  jq
+  shell:   none (Command::new arg list)`,
+    uninstall: `$ wrench self uninstall --dry-run
+plan de desinstalacion:
+  [rm] binario wrench (si fue creado por Wrench)
+  [rm] lineas de PATH en .bashrc/.zshrc/config.fish
+  [rm] state.json, install.json, datos y cache
+  [keep] instalador descargado y ~/.local/bin`,
+  };
+
+  // Theme toggle (Catppuccin Mocha <-> Latte)
+  const root = document.documentElement;
+  const themeToggle = document.getElementById("theme-toggle");
+  const themeLabel = document.getElementById("theme-label");
+  const themeColor = document.getElementById("theme-color");
+
+  function applyTheme(theme) {
+    const next = theme === "latte" ? "latte" : "mocha";
+    root.dataset.theme = next;
+    if (themeLabel) themeLabel.textContent = next.toUpperCase();
+    if (themeToggle) themeToggle.setAttribute("aria-pressed", String(next === "latte"));
+    if (themeColor) themeColor.setAttribute("content", next === "latte" ? "#eff1f5" : "#1e1e2e");
+    try { localStorage.setItem(THEME_KEY, next); } catch {}
+  }
+
+  applyTheme(root.dataset.theme || "mocha");
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      applyTheme(root.dataset.theme === "latte" ? "mocha" : "latte");
+    });
+  }
+
+  // Interactive TUI preview tabs
+  const previewTabs = Array.from(document.querySelectorAll(".tui-tab"));
+  const previewOut = document.querySelector("#tui-preview-out code");
+  previewTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const key = tab.dataset.preview;
+      if (!PREVIEWS[key] || !previewOut) return;
+      previewTabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+      previewOut.textContent = PREVIEWS[key];
+    });
+  });
+
+  // OS selector
   const ticket = document.querySelector(".ticket");
   const osButtons = Array.from(document.querySelectorAll(".os-btn"));
   const fileName = document.getElementById("file-name");
@@ -44,55 +112,40 @@ chmod +x wrench-installer-macos-x86_64
   function detectSystem() {
     const ua = navigator.userAgent || "";
     const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
-    if (/win/i.test(platform) || /windows/i.test(ua)) {
-      return "windows";
-    }
-    if (/mac/i.test(platform) || /mac os x/i.test(ua)) {
-      return "macos-arm";
-    }
-    if (/linux|x11|cros/i.test(platform) || /linux|x11|cros/i.test(ua)) {
-      return "linux";
-    }
+    if (/win/i.test(platform) || /windows/i.test(ua)) return "windows";
+    if (/mac/i.test(platform) || /mac os x/i.test(ua)) return "macos-arm";
+    if (/linux|x11|cros/i.test(platform) || /linux|x11|cros/i.test(ua)) return "linux";
     return "windows";
   }
 
   function selectSystem(key, animate) {
     const system = SYSTEMS[key];
-    if (!system || !fileName || !downloadLink || !heroCommand) {
-      return;
-    }
-
-    osButtons.forEach((button) => {
-      button.setAttribute("aria-pressed", button.dataset.os === key ? "true" : "false");
+    if (!system || !fileName || !downloadLink || !heroCommand) return;
+    osButtons.forEach((btn) => {
+      btn.setAttribute("aria-pressed", btn.dataset.os === key ? "true" : "false");
     });
-
     fileName.textContent = system.file;
     downloadLink.href = RELEASE_BASE + system.file;
     downloadLink.setAttribute("aria-label", "Descargar " + system.file + " para " + system.label);
     heroCommand.textContent = system.command;
-
     if (heroCopyButton) {
       heroCopyButton.dataset.copyLabel = "Copiar comando de instalación para " + system.label;
-      if (heroCopyButton.dataset.copied !== "true" && heroCopyButton.dataset.copied !== "false") {
+      if (!heroCopyButton.dataset.copied) {
         heroCopyButton.setAttribute("aria-label", heroCopyButton.dataset.copyLabel);
       }
     }
-
     if (animate && ticket && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      ticket.classList.remove("is-swapping");
-      void ticket.offsetWidth;
       ticket.classList.add("is-swapping");
-      window.setTimeout(() => ticket.classList.remove("is-swapping"), 260);
+      window.setTimeout(() => ticket.classList.remove("is-swapping"), 220);
     }
   }
 
   if (osButtons.length) {
-    osButtons.forEach((button) => {
-      button.addEventListener("click", () => selectSystem(button.dataset.os, true));
-    });
+    osButtons.forEach((btn) => btn.addEventListener("click", () => selectSystem(btn.dataset.os, true)));
     selectSystem(detectSystem(), false);
   }
 
+  // Copy buttons
   const copyButtons = Array.from(document.querySelectorAll(".copy-btn"));
   const resetTimers = new WeakMap();
 
@@ -102,36 +155,24 @@ chmod +x wrench-installer-macos-x86_64
     area.setAttribute("readonly", "");
     area.style.position = "fixed";
     area.style.top = "-9999px";
-    area.style.opacity = "0";
     document.body.appendChild(area);
     area.select();
     let ok = false;
-    try {
-      ok = document.execCommand("copy");
-    } catch (error) {
-      ok = false;
-    }
+    try { ok = document.execCommand("copy"); } catch { ok = false; }
     area.remove();
     return ok;
   }
 
   async function copyText(text) {
     if (navigator.clipboard && window.isSecureContext) {
-      try {
-        await navigator.clipboard.writeText(text);
-        return true;
-      } catch (error) {
-        // Si el permiso del portapapeles falla, se intenta el metodo clasico.
-      }
+      try { await navigator.clipboard.writeText(text); return true; } catch {}
     }
     return legacyCopy(text);
   }
 
   function markCopied(button, ok) {
-    const previous = resetTimers.get(button);
-    if (previous) {
-      window.clearTimeout(previous);
-    }
+    const prev = resetTimers.get(button);
+    if (prev) window.clearTimeout(prev);
     const baseLabel = button.dataset.copyLabel || button.getAttribute("aria-label") || "Copiar";
     button.textContent = ok ? "Copiado" : "Error";
     button.dataset.copied = ok ? "true" : "false";
@@ -145,62 +186,46 @@ chmod +x wrench-installer-macos-x86_64
     resetTimers.set(button, timer);
   }
 
-  copyButtons.forEach((button) => {
-    button.dataset.copyLabel = button.getAttribute("aria-label") || "Copiar";
-    button.addEventListener("click", async () => {
-      const targetId = button.dataset.copyTarget;
-      const target = targetId ? document.getElementById(targetId) : null;
-      if (!target) {
-        markCopied(button, false);
-        return;
-      }
-      const ok = await copyText(target.textContent || "");
-      markCopied(button, ok);
+  copyButtons.forEach((btn) => {
+    btn.dataset.copyLabel = btn.getAttribute("aria-label") || "Copiar";
+    btn.addEventListener("click", async () => {
+      const target = btn.dataset.copyTarget ? document.getElementById(btn.dataset.copyTarget) : null;
+      markCopied(btn, target ? await copyText(target.textContent || "") : false);
+    });
+  });
+
+  // Active Waybar workspace & TOC highlight
+  const wsLinks = Array.from(document.querySelectorAll(".ws-pill[data-ws]"));
+  wsLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+      wsLinks.forEach((l) => l.classList.toggle("is-active", l === link));
     });
   });
 
   const tocLinks = Array.from(document.querySelectorAll('.toc a[href^="#"]'));
-  const chapters = tocLinks
-    .map((link) => document.getElementById(link.getAttribute("href").slice(1)))
-    .filter(Boolean);
-  let tocFrame = 0;
+  const chapters = tocLinks.map((l) => document.getElementById(l.getAttribute("href").slice(1))).filter(Boolean);
+  let raf = 0;
 
   function updateToc() {
-    tocFrame = 0;
-    if (!chapters.length) {
-      return;
+    raf = 0;
+    const offset = Math.min(260, Math.max(120, window.innerHeight * 0.25));
+    let current = chapters[0] || null;
+    for (const ch of chapters) {
+      if (ch.getBoundingClientRect().top <= offset) current = ch;
+      else break;
     }
-    const offset = Math.min(280, Math.max(140, window.innerHeight * 0.28));
-    let current = null;
-    for (const chapter of chapters) {
-      if (chapter.getBoundingClientRect().top <= offset) {
-        current = chapter;
-      } else {
-        break;
-      }
-    }
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4 && chapters.length) {
       current = chapters[chapters.length - 1];
     }
-    tocLinks.forEach((link) => {
-      const id = link.getAttribute("href").slice(1);
-      if (current && id === current.id) {
-        link.setAttribute("aria-current", "true");
-      } else {
-        link.removeAttribute("aria-current");
-      }
+    tocLinks.forEach((l) => {
+      if (current && l.getAttribute("href").slice(1) === current.id) l.setAttribute("aria-current", "true");
+      else l.removeAttribute("aria-current");
     });
   }
 
-  function requestTocUpdate() {
-    if (!tocFrame) {
-      tocFrame = window.requestAnimationFrame(updateToc);
-    }
-  }
-
   if (chapters.length) {
-    window.addEventListener("scroll", requestTocUpdate, { passive: true });
-    window.addEventListener("resize", requestTocUpdate);
+    window.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(updateToc); }, { passive: true });
+    window.addEventListener("resize", () => { if (!raf) raf = requestAnimationFrame(updateToc); });
     updateToc();
   }
 
