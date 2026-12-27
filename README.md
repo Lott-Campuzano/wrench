@@ -246,6 +246,14 @@ cargo build --release --locked --features installer --bin wrench-installer
 
 CI ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) runs tests and verifies install + self-uninstall on Ubuntu, macOS, and Windows. Tagging `v*` triggers [`.github/workflows/release.yml`](./.github/workflows/release.yml) to build and publish all platform installers, standalone binaries, and `SHA256SUMS`.
 
+### Documentation & Help
+
+- **Full manual (Getting Started → Troubleshooting):** [`docs/DOCUMENTACION.md`](docs/DOCUMENTACION.md)
+- **Interactive Help page:** <https://lott-campuzano.github.io/wrench/ayuda.html>
+- **Contact (only official channels):**
+  - Open a GitHub Issue: <https://github.com/Lott-Campuzano/wrench/issues/new>
+  - Email: <mailto:lott-campuzano@proton.me> (`lott-campuzano@proton.me`)
+
 ### License
 
 MIT © 2026 [Lott Campuzano](https://github.com/Lott-Campuzano)
@@ -550,6 +558,14 @@ El flujo de CI ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) ejecut
 - `wrench-macos-x86_64`
 - `wrench-macos-aarch64`
 - `SHA256SUMS`
+
+### Documentación y Ayuda
+
+- **Manual completo (Getting Started → Problemas y soluciones):** [`docs/DOCUMENTACION.md`](docs/DOCUMENTACION.md)
+- **Página de ayuda interactiva:** <https://lott-campuzano.github.io/wrench/ayuda.html>
+- **Contacto (únicos medios oficiales):**
+  - Abrir un Issue en GitHub: <https://github.com/Lott-Campuzano/wrench/issues/new>
+  - Correo electrónico: <mailto:lott-campuzano@proton.me> (`lott-campuzano@proton.me`)
 
 ### Licencia
 
