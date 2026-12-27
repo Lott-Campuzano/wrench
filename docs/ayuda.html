@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ayuda y solución de problemas · Wrench</title>
+  <meta name="description" content="Centro de ayuda de autoservicio de Wrench: Getting Started, configuración, problemas comunes con solución paso a paso y contacto oficial.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#1e1e2e" id="theme-color">
+  <script>
+    try {
+      var t = localStorage.getItem("wrench:theme");
+      document.documentElement.dataset.theme = (t === "latte" || t === "mocha") ? t : "mocha";
+    } catch (e) {
+      document.documentElement.dataset.theme = "mocha";
+    }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="preload" href="./assets/fonts/Klaxon-Crunchy.otf" as="font" type="font/otf" crossorigin>
+  <link rel="preload" href="./assets/fonts/MedodicaRegular.otf" as="font" type="font/otf" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+
+  <header class="waybar" aria-label="Barra superior Wayland">
+    <div class="waybar__inner">
+      <div class="waybar__left">
+        <a class="wb-module wb-brand" href="./index.html" aria-label="Wrench, volver al inicio">
+          <img src="./icon.svg" alt="" width="22" height="22">
+          <span>wrench</span>
+        </a>
+        <nav class="wb-workspaces" aria-label="Espacios de trabajo">
+          <a href="./index.html#inicio" class="ws-pill"><span class="ws-num">1</span>inicio</a>
+          <a href="./index.html#instalar" class="ws-pill"><span class="ws-num">2</span>instalar</a>
+          <a href="./index.html#comandos" class="ws-pill"><span class="ws-num">3</span>comandos</a>
+          <a href="./index.html#manual" class="ws-pill"><span class="ws-num">4</span>manual</a>
+          <a href="./ayuda.html" class="ws-pill is-active" aria-current="page"><span class="ws-num">5</span>ayuda</a>
+        </nav>
+      </div>
+      <div class="waybar__right">
+        <span class="wb-module wb-meta" aria-hidden="true">wayland · rust</span>
+        <button id="theme-toggle" class="wb-module wb-btn" type="button" aria-pressed="false" aria-label="Cambiar entre Catppuccin Mocha y Latte" title="Cambiar paleta Catppuccin">
+          <span class="wb-dot" aria-hidden="true"></span>
+          <span id="theme-label">MOCHA</span>
+        </button>
+        <a class="wb-module wb-link" href="https://github.com/Lott-Campuzano/wrench" target="_blank" rel="noopener noreferrer">gh ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section class="help-hero">
+      <div class="frame">
+        <div class="tui-win help-hero__card">
+          <div class="tui-bar">
+            <span class="tui-bar__title">[ wrench@wayland :: ~/ayuda ]</span>
+            <span class="tui-bar__dots" aria-hidden="true"><span></span><span></span><span></span></span>
+          </div>
+          <div class="help-hero__body">
+            <p class="eyebrow">autoservicio · sin necesidad de soporte</p>
+            <h1>Ayuda y solución de problemas</h1>
+            <p class="help-lead">Todo lo necesario para instalar Wrench, ejecutar <code>wrench doctor</code>, resolver errores de <code>PATH</code>, recetas o compilación Rust, y contactarnos solo por los canales oficiales.</p>
+            <nav class="help-pills" aria-label="Secciones de ayuda">
+              <a href="#primeros-pasos">Primeros pasos</a>
+              <a href="#problemas">Problemas y soluciones</a>
+              <a href="#autodiagnostico">Autodiagnóstico</a>
+              <a href="#contacto">Contacto oficial</a>
+              <a href="./DOCUMENTACION.md">Manual completo (.md)</a>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="primeros-pasos">
+      <div class="frame">
+        <div class="section-head">
+          <h2>Primeros pasos (Getting Started)</h2>
+          <p>Arranca en menos de 2 minutos desde binario o compilando con Cargo (sin OpenSSL).</p>
+        </div>
+        <div class="snippet">
+          <div class="snippet__bar">
+            <span>Compilar y diagnosticar</span>
+            <button class="copy-btn" type="button" data-copy-target="help-cmd-start" aria-label="Copiar comandos de inicio rápido">Copiar</button>
+          </div>
+          <pre><code id="help-cmd-start">git clone https://github.com/Lott-Campuzano/wrench.git
+cd wrench
+cargo test --locked
+cargo build --release --locked --bin wrench
+./target/release/wrench doctor</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="problemas">
+      <div class="frame">
+        <div class="section-head">
+          <h2>Problemas comunes y soluciones</h2>
+          <p>Filtra por palabra clave o expande cada caso para resolverlo paso a paso.</p>
+        </div>
+
+        <div class="help-toolbar">
+          <label class="visually-hidden" for="help-filter">Filtrar problemas de Wrench</label>
+          <input id="help-filter" class="help-search" type="search" placeholder="Filtrar: PATH, npm, cargo, sha256, beta, tema…" autocomplete="off">
+          <button id="help-clear" class="wb-module wb-btn" type="button">Limpiar</button>
+          <p id="help-count" class="help-count" aria-live="polite">8 soluciones disponibles</p>
+        </div>
+
+        <div class="help-list" id="help-list">
+          <details class="help-item" data-help-item open>
+            <summary><code>wrench: command not found</code> tras la instalación</summary>
+            <div class="help-item__body">
+              <p><strong>Causa:</strong> la carpeta del binario aún no está en el <code>PATH</code> o falta recargar la sesión de terminal.</p>
+              <ol>
+                <li>Abre una nueva terminal o ejecuta <code>source ~/.bashrc</code> / <code>source ~/.zshrc</code>.</li>
+                <li>Confirma que el binario esté en <code>~/.local/bin/wrench</code> o en la ruta mostrada por el instalador.</li>
+                <li>Comprueba con <code>which wrench &amp;&amp; wrench --version</code>.</li>
+              </ol>
+            </div>
+          </details>
+
+          <details class="help-item" data-help-item>
+            <summary>Una receta propia es rechazada por usar <code>npm</code>, <code>yarn</code> o <code>bun</code></summary>
+            <div class="help-item__body">
+              <p><strong>Causa:</strong> el registry solo autoriza <code>pnpm</code> como gestor JavaScript.</p>
+              <ol>
+                <li>Reemplaza <code>npm</code>, <code>npx</code>, <code>yarn</code> o <code>bun</code> por <code>pnpm</code> / <code>pnpm dlx</code>.</li>
+                <li>Valida el archivo contra <code>registry/schema.json</code>.</li>
+                <li>Corre <code>WRENCH_REGISTRY_DIR=./mi-registry wrench doctor</code> para confirmar.</li>
+              </ol>
+            </div>
+          </details>
+
+          <details class="help-item" data-help-item>
+            <summary>No aparecen versiones <code>beta</code>, <code>nightly</code>, <code>rc</code> o <code>testing</code></summary>
+            <div class="help-item__body">
+              <p><strong>Causa:</strong> Wrench filtra canales inestables y versiones prerelease por diseño.</p>
+              <p>Consulta la versión estable disponible con <code>wrench search &lt;paquete&gt;</code>.</p>
+            </div>
+          </details>
+
+          <details class="help-item" data-help-item>
+            <summary>Error de permisos o bloqueo en <code>apt</code> / <code>pacman</code></summary>
+            <div class="help-item__body">
+              <p><strong>Causa:</strong> otro gestor está corriendo o faltan permisos del sistema.</p>
+              <ol>
+                <li>Cierra procesos paralelos de <code>apt</code> o <code>pacman</code>.</li>
+                <li>Revisa la acción prevista con <code>wrench install &lt;paquete&gt; --dry-run</code>.</li>
+                <li>Ejecuta la instalación con los permisos requeridos por tu gestor nativo.</li>
+              </ol>
+            </div>
+          </details>
+
+          <details class="help-item" data-help-item>
+            <summary><code>cargo build</code> falla al compilar desde fuente</summary>
+            <div class="help-item__body">
+              <p><strong>Causa:</strong> toolchain de Rust antiguo. Wrench usa <code>rustls</code> y no requiere OpenSSL ni <code>libssl-dev</code>.</p>
+              <ol>
+                <li>Actualiza Rust con <code>rustup update stable</code>.</li>
+                <li>Ejecuta <code>cargo test --locked</code> para localizar el fallo exacto.</li>
+                <li>Recompila con <code>cargo build --release --locked --bin wrench</code>.</li>
+              </ol>
+            </div>
+          </details>
+
+          <details class="help-item" data-help-item>
+            <summary>El checksum <code>SHA256SUMS</code> de un release no coincide</summary>
+            <div class="help-item__body">
+              <p><strong>Causa:</strong> descarga incompleta o archivo alterado.</p>
+              <ol>
+                <li>Elimina el binario descargado.</li>
+                <li>Descárgalo de nuevo junto con <code>SHA256SUMS</code> desde GitHub Releases.</li>
+                <li>Verifica con <code>sha256sum -c SHA256SUMS --ignore-missing</code>.</li>
+              </ol>
+            </div>
+          </details>
+
+          <details class="help-item" data-help-item>
+            <summary>La paleta Catppuccin Mocha / Latte no se recuerda al recargar</summary>
+            <div class="help-item__body">
+              <p><strong>Causa:</strong> ventana privada o <code>localStorage</code> deshabilitado en el navegador.</p>
+              <p>Habilita el almacenamiento para <code>lott-campuzano.github.io</code> o usa el botón superior durante la sesión.</p>
+            </div>
+          </details>
+
+          <details class="help-item" data-help-item>
+            <summary>Desinstalación incompleta o restos en <code>PATH</code></summary>
+            <div class="help-item__body">
+              <ol>
+                <li>Ejecuta <code>wrench doctor</code> para auditar rutas activas.</li>
+                <li>Corre <code>wrench self uninstall</code> para retirar el binario y limpiar sus entradas.</li>
+                <li>Reinicia la shell con <code>exec "$SHELL"</code>.</li>
+              </ol>
+            </div>
+          </details>
+        </div>
+
+        <p id="help-empty" class="help-empty" hidden>No hay coincidencias con ese filtro. Prueba otra palabra clave o abre un Issue en GitHub.</p>
+      </div>
+    </section>
+
+    <section class="section" id="autodiagnostico">
+      <div class="frame">
+        <div class="section-head">
+          <h2>Checklist de autodiagnóstico</h2>
+          <p>Comprueba estos 5 puntos antes de reportar un fallo:</p>
+        </div>
+        <ol class="help-checklist">
+          <li>Ejecuta <code>wrench --version</code> y <code>wrench doctor</code> para ver el estado de tus gestores.</li>
+          <li>Usa <code>--dry-run</code> antes de cualquier instalación real.</li>
+          <li>Verifica que tu gestor nativo (<code>apt</code>, <code>pacman</code>, <code>brew</code> o <code>choco</code>) tenga conexión HTTPS.</li>
+          <li>Si usas recetas personalizadas, valídalas contra <code>registry/schema.json</code>.</li>
+          <li>Si descargaste un release, comprueba <code>SHA256SUMS</code>.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="contacto">
+      <div class="frame">
+        <div class="section-head">
+          <h2>Contacto oficial</h2>
+          <p>Los únicos medios de contacto habilitados para Wrench son GitHub Issues y correo electrónico.</p>
+        </div>
+        <div class="help-contact-grid">
+          <article class="tui-win help-contact-card">
+            <div class="tui-bar"><span class="tui-bar__title">[ canal-01 :: github ]</span></div>
+            <div class="help-contact-card__body">
+              <h3>Abrir un Issue en GitHub</h3>
+              <p>Para errores reproducibles, fallos en recetas o mejoras. Adjunta la salida de <code>wrench doctor</code> y tu sistema operativo.</p>
+              <a class="btn-primary" href="https://github.com/Lott-Campuzano/wrench/issues/new" target="_blank" rel="noopener noreferrer">Abrir Issue ↗</a>
+            </div>
+          </article>
+          <article class="tui-win help-contact-card">
+            <div class="tui-bar"><span class="tui-bar__title">[ canal-02 :: email ]</span></div>
+            <div class="help-contact-card__body">
+              <h3>Escribir por correo</h3>
+              <p>Para consultas directas o reportes de seguridad que prefieras no publicar en un Issue abierto.</p>
+              <a class="btn-secondary" href="mailto:lott-campuzano@proton.me?subject=%5Bwrench%5D%20Ayuda">lott-campuzano@proton.me</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="frame">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <p class="footer__wordmark">wrench</p>
+          <p>Instalador ejecutable y gestor de paquetes multi-ecosistema para Windows, Linux y macOS. Escrito en Rust por Lott Campuzano.</p>
+        </div>
+        <ul class="footer__links" aria-label="Enlaces del proyecto">
+          <li><a href="./index.html">Inicio</a></li>
+          <li><a href="./ayuda.html" aria-current="page">Ayuda</a></li>
+          <li><a href="./DOCUMENTACION.md">Documentación</a></li>
+          <li><a href="https://github.com/Lott-Campuzano/wrench/issues/new" target="_blank" rel="noopener noreferrer">Abrir Issue</a></li>
+          <li><a href="mailto:lott-campuzano@proton.me">lott-campuzano@proton.me</a></li>
+        </ul>
+      </div>
+      <div class="footer__base">
+        <p>© <span data-year>2026</span> Lott Campuzano · MIT</p>
+        <p>Ayuda y documentación en español</p>
+      </div>
+      <p class="footer__signature">Hecho con &lt;3 por <a href="https://lott-campuzano.vercel.app/" target="_blank" rel="noopener noreferrer">Lott Campuzano</a></p>
+    </div>
+  </footer>
+</body>
+</html>
