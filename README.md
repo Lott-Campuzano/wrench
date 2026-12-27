@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/icon.svg" alt="Wrench" width="96" />
+
 # Wrench
 
 **A single-binary Rust installer and package manager that actually cleans up after itself.**  
